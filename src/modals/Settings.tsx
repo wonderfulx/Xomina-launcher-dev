@@ -328,6 +328,7 @@ export function Settings({ on }: { on: boolean }) {
       classic: 'Georgia, "Times New Roman", serif',
     }
     document.documentElement.style.fontFamily = fonts[fontChoice] || fonts.system
+    document.body.style.fontFamily = fonts[fontChoice] || fonts.system
     writePref('m-ui-font', fonts[fontChoice] ? fontChoice : 'system')
   }, [fontChoice])
 
