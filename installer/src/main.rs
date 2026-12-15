@@ -20,7 +20,7 @@ const HELP: &str = "Проверьте подключение к интерне�
 Если не помогает — скачайте полный установщик на странице millida.net/launcher.";
 
 #[cfg(windows)]
-const STUCK_COPY: &str = "Установщик Millida Launcher уже запущен, но не отвечает.\n\n\
+const STUCK_COPY: &str = "Установщик Xom Launcher уже запущен, но не отвечает.\n\n\
 Закройте MillidaLauncherSetup.exe в диспетчере задач (Ctrl+Shift+Esc) или перезагрузите компьютер \
 и запустите установщик ещё раз.";
 
@@ -29,7 +29,7 @@ fn main() {
     // panic = "abort" and no console: without the hook a panic ended the process with nothing on screen
     // (report of 14.11.2026, «the installer does absolutely nothing»). The hook still runs before the abort.
     std::panic::set_hook(Box::new(|info| {
-        ui::fail(&format!("Установщик Millida Launcher остановился из-за ошибки.\n\n{}\n\n{}", info, HELP));
+        ui::fail(&format!("Установщик Xom Launcher остановился из-за ошибки.\n\n{}\n\n{}", info, HELP));
     }));
     let lock = single_instance();
     if matches!(lock, Instance::AlreadyRunning) {
@@ -50,7 +50,7 @@ fn main() {
         let build = install::fetch_build(&client)?;
 
         let payload = workspace.file(install::PAYLOAD_NAME);
-        report.status(format!("Скачиваем Millida Launcher {}…", build.version));
+        report.status(format!("Скачиваем Xom Launcher {}…", build.version));
         install::download_verified(&client, &build, &payload, |done, total| report.progress(done, total), || report.status("Проверяем подпись…"))?;
 
         report.status("Устанавливаем…");
@@ -60,7 +60,7 @@ fn main() {
     match outcome {
         Some(Ok(())) => {}
         Some(Err(reason)) => {
-            ui::fail(&format!("Не удалось установить Millida Launcher.\n\n{}\n\n{}", reason, HELP));
+            ui::fail(&format!("Не удалось установить Xom Launcher.\n\n{}\n\n{}", reason, HELP));
             std::process::exit(1);
         }
         // The window was closed before the work finished. Quietly, but not a success.
@@ -75,7 +75,7 @@ fn main() {
 fn main() {
     let lock = install::single_instance();
     if matches!(lock, install::Instance::AlreadyRunning) {
-        eprintln!("Установка Millida Launcher уже идёт в другом окне.");
+        eprintln!("Установка Xom Launcher уже идёт в другом окне.");
         std::process::exit(1);
     }
     install::sweep_stale();
@@ -88,7 +88,7 @@ fn main() {
         let build = install::fetch_build(&client)?;
 
         let payload = workspace.file(install::PAYLOAD_NAME);
-        report.status(format!("Скачиваем Millida Launcher {}…", build.version));
+        report.status(format!("Скачиваем Xom Launcher {}…", build.version));
         install::download_verified(&client, &build, &payload, |done, total| report.progress(done, total), || report.status("Проверяем подпись…"))?;
 
         report.status("Устанавливаем…");
@@ -98,13 +98,13 @@ fn main() {
         // The launcher is already installed by now, so a desktop that refuses to
         // start it is a note, not a failed install.
         if let Err(reason) = place::launch(&app) {
-            report.status(format!("Запустить не удалось ({}) — откройте Millida Launcher вручную.", reason));
+            report.status(format!("Запустить не удалось ({}) — откройте Xom Launcher вручную.", reason));
         }
         Ok(())
     });
 
     if let Some(Err(reason)) = outcome {
-        ui::fail(&format!("Не удалось установить Millida Launcher.\n\n{}\n\n{}", reason, HELP));
+        ui::fail(&format!("Не удалось установить Xom Launcher.\n\n{}\n\n{}", reason, HELP));
         std::process::exit(1);
     }
 }
