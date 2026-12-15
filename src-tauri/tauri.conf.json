@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Millida Launcher",
+  "productName": "Xomina Launcher",
   "version": "2.21.0",
   "identifier": "net.millida.launcher",
   "build": {
@@ -14,7 +14,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Millida Launcher",
+        "title": "Xomina Launcher",
         "width": 1200,
         "height": 760,
         "minWidth": 980,
@@ -185,12 +185,12 @@
       "rpm",
       "appimage"
     ],
-    "publisher": "Millida",
-    "homepage": "https://millida.net/launcher",
+    "publisher": "xom (xomina)",
+    "homepage": "https://github.com/wonderfulx/Xomina-launcher-dev",
     "copyright": "© 2026 Millida (Roman Babaskin)",
     "category": "Game",
     "shortDescription": "Лаунчер Minecraft",
-    "longDescription": "Лаунчер Minecraft от Millida: версии от Mojang, загрузчики Fabric, Quilt, Forge и NeoForge, моды и модпаки с Modrinth и CurseForge.",
+    "longDescription": "Xomina Launcher — Minecraft, моды и сборки.",
     "icon": [
       "icons/icon.icns",
       "icons/icon.ico",
@@ -229,7 +229,10 @@
         "installerIcon": "icons/icon.ico",
         "installMode": "currentUser",
         "installerHooks": "installer-hooks.nsh",
-        "languages": ["Russian", "English"]
+        "languages": [
+          "Russian",
+          "English"
+        ]
       }
     },
     "createUpdaterArtifacts": false
