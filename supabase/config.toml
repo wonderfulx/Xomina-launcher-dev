@@ -1,0 +1,10 @@
+project_id = "icyeudgyojugijrqwkpd"
+
+# Both handlers validate the Supabase user token themselves with auth.getUser().
+# JWT gateway validation is disabled only so unauthenticated CORS OPTIONS requests
+# can reach the handlers; every POST is rejected unless auth.getUser succeeds.
+[functions.submit-moderation-report]
+verify_jwt = false
+
+[functions.moderate-report]
+verify_jwt = false
