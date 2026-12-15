@@ -136,7 +136,7 @@ export function VersionsView() {
                 {cs ? <span className="ph-card-tag vz-soon">{t('Скоро')}</span> : null}
               </span>
               <span className="ph-card-body">
-                <b>{'Millida ' + c.id}</b>
+                <b>{'Xom ' + c.id}</b>
                 <span className="ph-card-meta">{s.mc + ' · ' + LOADER_LABEL[s.loader]}</span>
               </span>
               <span
@@ -157,7 +157,7 @@ export function VersionsView() {
 
       <div className="vz-bar card">
         <div className="vz-bar-name">
-          <b>{'Millida ' + card.id}</b>
+          <b>{'Xom ' + card.id}</b>
           <span>{shown ? LOADER_LABEL[shown.loader] : ''}</span>
         </div>
         <div className="vz-bar-ver">
@@ -168,7 +168,7 @@ export function VersionsView() {
           )}
         </div>
         <ul className="vz-set">
-          <li><Icon id="i-check" />{t('Мод Millida')}</li>
+          <li><Icon id="i-check" />{t('Мод Xom')}</li>
           {sub && sub.mc !== '1.7.10' ? <li><Icon id="i-check" />{t('Моды на FPS')}</li> : null}
           {sub && sub.via ? <li><Icon id="i-check" />ViaFabricPlus</li> : null}
         </ul>
