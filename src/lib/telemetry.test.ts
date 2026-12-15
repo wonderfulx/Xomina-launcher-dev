@@ -85,6 +85,7 @@ describe('очередь телеметрии', () => {
   beforeEach(() => {
     T.__resetTelemetryForTests()
     store.clear()
+    store.set('m-telemetry-off', '0')
     sent.length = 0
     release = []
     manual = false
@@ -95,6 +96,14 @@ describe('очередь телеметрии', () => {
     setSystemTime()
     for (const k of Object.keys(listeners)) delete listeners[k]
     ;(globalThis as { location: { hash: string } }).location.hash = ''
+  })
+
+  test('telemetry is disabled without explicit consent', async () => {
+    store.delete('m-telemetry-off')
+    expect(T.telemetryEnabled()).toBe(false)
+    T.track('ui_click', {})
+    await T.flushTelemetry()
+    expect(sent.length).toBe(0)
   })
 
   test('параллельные flush не шлют пачку дважды и не теряют события', async () => {
