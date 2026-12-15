@@ -2769,7 +2769,7 @@ dependencies = [
  "libc",
  "log",
  "md-5",
- "millida-voice",
+ "xom-voice",
  "minisign-verify",
  "objc2",
  "objc2-app-kit",
@@ -2808,7 +2808,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "millida-voice"
+name = "xom-voice"
 version = "0.1.0"
 dependencies = [
  "aes-gcm",
