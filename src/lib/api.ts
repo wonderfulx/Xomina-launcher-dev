@@ -64,7 +64,7 @@ export const PROFILE_URL = 'https://millida.net/profile'
 
 export const PLUS_MANAGE_URL = 'https://millida.net/profile#plus'
 
-export const SUPPORT_URL = 'https://millida.net/chats?tab=support'
+export const SUPPORT_URL = 'https://t.me/xomina'
 
 // No Authorization here: authenticated calls go through the core, which holds
 // the token. The plain fetch path is the unauthenticated browser fallback.
