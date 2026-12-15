@@ -47,6 +47,8 @@ export const STILLS: StillWp[] = [
   { id: 'bg3', get name() { return t('Солнечный город') }, thumb: '/bg/bg3.jpg', src: '/bg/bg3-wide.webp' },
   { id: 'bg4', get name() { return t('У камина') }, thumb: '/bg/bg4.jpg', src: '/bg/bg4-wide.webp' },
   { id: 'bg6', get name() { return t('Полярное сияние') }, thumb: '/bg/bg6.svg', src: '/bg/bg6-wide.svg' },
+  { id: 'bg7', get name() { return t('Неоновый мегаполис') }, thumb: '/bg/bg7.svg', src: '/bg/bg7-wide.svg' },
+  { id: 'bg8', get name() { return t('Сакура ночью') }, thumb: '/bg/bg8.svg', src: '/bg/bg8-wide.svg' },
 ]
 
 export const stillOf = (id: string) => STILLS.find((s) => s.id === id) ?? null
