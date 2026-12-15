@@ -42,6 +42,12 @@ export function waveFrontMs(ms: number): number {
 }
 
 export type PerfMode = 'auto' | 'low' | 'high'
+export type ParticleMode = 'magic' | 'snow' | 'embers' | 'stars' | 'off'
+
+export function particleMode(): ParticleMode {
+  const value = readPref('m-particle-mode', 'magic')
+  return value === 'snow' || value === 'embers' || value === 'stars' || value === 'off' ? value : 'magic'
+}
 
 export function perfMode(): PerfMode {
   const v = readPref('m-perf-mode', 'auto')
@@ -53,10 +59,12 @@ interface ViewPrefsState {
   bgAnim: boolean
   tabMs: number
   perf: PerfMode
+  particleMode: ParticleMode
   setCharAnim: (v: boolean) => void
   setBgAnim: (v: boolean) => void
   setTabMs: (v: number) => void
   setPerf: (v: PerfMode) => void
+  setParticleMode: (v: ParticleMode) => void
 }
 
 const notify = () => window.dispatchEvent(new Event(VIEW_PREFS_EVENT))
@@ -76,6 +84,7 @@ export const useViewPrefs = create<ViewPrefsState>((set) => ({
   bgAnim: bgAnimOn(),
   tabMs: tabTransitionMs(),
   perf: perfMode(),
+  particleMode: particleMode(),
   setCharAnim: (v) => {
     writePref('m-anim-char', v ? '1' : '0')
     set({ charAnim: v })
@@ -96,6 +105,11 @@ export const useViewPrefs = create<ViewPrefsState>((set) => ({
   setPerf: (v) => {
     writePref('m-perf-mode', v)
     set({ perf: v })
+    notify()
+  },
+  setParticleMode: (v) => {
+    writePref('m-particle-mode', v)
+    set({ particleMode: v })
     notify()
   },
 }))
