@@ -159,9 +159,9 @@ function uuid(): string {
 
 export function telemetryEnabled(): boolean {
   try {
-    return localStorage.getItem(OPT_OUT_KEY) !== '1'
+    return localStorage.getItem(OPT_OUT_KEY) === '0'
   } catch {
-    return true
+    return false
   }
 }
 
