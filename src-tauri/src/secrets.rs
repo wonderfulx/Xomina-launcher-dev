@@ -196,12 +196,13 @@ fn unwrap_device_key(raw: &[u8]) -> Option<Vec<u8>> {
     out.filter(|k| k.len() == 32)
 }
 
-fn seal_device_key(key: &[u8]) -> Vec<u8> {
+fn seal_device_key(key: &[u8]) -> Option<Vec<u8>> {
+    // Never fall back to writing the raw device key when DPAPI fails. An empty
+    // or missing protected key is recoverable; a plaintext key on disk is not.
     #[cfg(windows)]
-    let sealed = dpapi(key, true).unwrap_or_else(|| key.to_vec());
+    { dpapi(key, true) }
     #[cfg(not(windows))]
-    let sealed = key.to_vec();
-    sealed
+    { Some(key.to_vec()) }
 }
 
 #[cfg(unix)]
@@ -298,7 +299,10 @@ fn load_device_key() -> Vec<u8> {
         KeyFile::Missing | KeyFile::Corrupt => {}
     }
     let fresh = random_bytes(32);
-    let stored = seal_device_key(&fresh);
+    let Some(stored) = seal_device_key(&fresh) else {
+        eprintln!("[secrets] DPAPI не защитил device.key — ключ остаётся только в памяти");
+        return fresh;
+    };
     match create_new_private(&path, &stored) {
         Ok(()) => {
             let readable = unwrap_device_key(&stored).as_deref() == Some(&fresh[..]);
@@ -322,7 +326,8 @@ fn persist_device_key_for_login(stamp: u64) -> Result<(), String> {
     if KEY_PERSISTED.load(Ordering::SeqCst) {
         return Ok(());
     }
-    let sealed = seal_device_key(&key);
+    let sealed = seal_device_key(&key)
+        .ok_or_else(|| "Windows DPAPI не смог защитить ключ хранилища".to_string())?;
     if unwrap_device_key(&sealed).as_deref() != Some(&key[..]) {
         return Err("ключ хранилища не удалось защитить средствами Windows".into());
     }
@@ -729,9 +734,9 @@ pub fn store_login(pairs: Vec<(String, String)>) -> Result<(), String> {
     let _guard = vault_lock();
     key_usable()?;
     let stamp = unix_now();
-    if let Err(e) = persist_device_key_for_login(stamp) {
-        eprintln!("[secrets] ключ хранилища сохранится только до перезапуска: {e}");
-    }
+    // Do not write an encrypted vault with a volatile key: it would look saved
+    // now, then become permanently unreadable after the next restart.
+    persist_device_key_for_login(stamp)?;
     let moved = store_login_at(&vault_path(), legacy_mask_path().exists(), pairs, stamp)?;
     if let Some(moved) = moved {
         eprintln!("[secrets] нечитаемое хранилище отложено в {}", moved.display());
