@@ -481,6 +481,19 @@ export function Settings({ on }: { on: boolean }) {
     void pickBackdrop()
       .then((picked) => {
         if (!picked) return
+        const mediaUrl = picked.kind === 'video' ? convertFileSrc(picked.path) : convertFileSrc(picked.path)
+        if (picked.kind === 'video') {
+          const dimensions = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+            const probe = document.createElement('video')
+            probe.preload = 'metadata'
+            probe.onloadedmetadata = () => resolve({ width: probe.videoWidth, height: probe.videoHeight })
+            probe.onerror = () => reject(new Error('Video metadata unavailable'))
+            probe.src = mediaUrl
+          })
+          if (!((dimensions.width >= 1920 && dimensions.height >= 1080) || (dimensions.width >= 1080 && dimensions.height >= 1920))) {
+            throw new Error(t('Видео должно быть не меньше 1920×1080'))
+          }
+        }
         wp.addCustom(picked)
       })
       .catch((e) => {
@@ -644,7 +657,7 @@ export function Settings({ on }: { on: boolean }) {
                   if (e.key === 'Enter' || e.key === ' ') wp.setCustom(c)
                 }}
               >
-                {c.kind === 'video' ? (
+                {c.kind === 'video' || c.kind === 'video-url' ? (
                   <span className="s2-wp-ph" aria-hidden="true">
                     <Icon id="i-play" />
                   </span>
