@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { sharedGet } from './api'
+import { sharedGet, MODRINTH_API, mirrorAsset } from './api'
 
 const later = <T,>(ms: number, v: T) => new Promise<T>((r) => setTimeout(() => r(v), ms))
 
@@ -46,4 +46,11 @@ test('каждый, кто дождался общего ответа, полу�
   const [a, b] = await Promise.all([sharedGet('/cosmetics/owned', '|', run), sharedGet('/cosmetics/owned', '|', run)])
   a.items.push(3)
   expect(b.items, 'one screen editing its answer must not change what another screen got').toEqual([1, 2])
+})
+
+
+test('Xomina uses the official Modrinth API and CDN', () => {
+  expect(MODRINTH_API).toBe('https://api.modrinth.com')
+  const image = 'https://cdn.modrinth.com/data/project/icon.png'
+  expect(mirrorAsset(image)).toBe(image)
 })
