@@ -77,3 +77,14 @@ version. The number is shown in the launcher settings.
 | --- | --- |
 | latest release | yes |
 | anything older | no |
+
+## Dependency security checks
+
+The repository CI runs `cargo audit` for both the launcher workspace and the
+installer, and `bun audit` for frontend dependencies. These checks are blocking:
+a known advisory must be resolved or reviewed before a change can be considered
+release-ready. Do not hide advisories by weakening the audit configuration.
+
+Dependabot checks Cargo dependencies in `src-tauri` and `installer`, frontend
+packages at the repository root, and GitHub Actions dependencies. Review and test
+each generated update before merging it.
