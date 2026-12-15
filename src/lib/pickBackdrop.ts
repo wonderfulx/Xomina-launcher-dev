@@ -59,10 +59,16 @@ export async function pickBackdropUrl(raw: string): Promise<CustomWp> {
   const url = new URL(value)
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Use a public HTTPS media URL')
   const host = url.hostname.toLowerCase()
+  const allowedHosts = new Set([
+    'images.unsplash.com', 'images.pexels.com', 'upload.wikimedia.org',
+    'cdn.pixabay.com', 'videos.pexels.com', 'cdn.coverr.co',
+    'assets.mixkit.co', 'media.githubusercontent.com',
+  ])
+  const isIpv4 = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)
   if (
     host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') ||
-    host.startsWith('[') || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host)
-  ) throw new Error('Use a public hostname, not a local or IP address')
+    host.startsWith('[') || isIpv4 || !allowedHosts.has(host)
+  ) throw new Error('Источник не поддерживается. Используй публичный HTTPS-файл с Unsplash, Pexels, Pixabay или Wikimedia')
 
   const image = await new Promise<{ width: number; height: number } | null>((resolve) => {
     const probe = new Image()
