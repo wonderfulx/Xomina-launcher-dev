@@ -158,10 +158,10 @@ export function ClassicHome({ on }: { on: boolean }) {
           <video id="wpVideo" ref={hero.videoRef} className={hero.videoReady ? 'ready' : undefined} muted loop playsInline preload="auto" style={fill}></video>
           <canvas id="wpCanvas" ref={hero.canvasRef} className={hero.canvasReady ? 'ready' : undefined}></canvas>
           {wp.wpCur === 'custom' && wp.custom ? (
-            wp.custom.kind === 'video' ? (
-              <video key={wp.custom.path} className="ready" src={convertFileSrc(wp.custom.path)} muted loop playsInline autoPlay={wp.wpAnimOn} style={{ ...fill, zIndex: 1 }} />
+            wp.custom.kind === 'video' || wp.custom.kind === 'video-url' ? (
+              <video key={wp.custom.path} className="ready" src={wp.custom.kind === 'video-url' ? wp.custom.path : convertFileSrc(wp.custom.path)} muted loop playsInline autoPlay={wp.wpAnimOn} style={{ ...fill, zIndex: 1 }} />
             ) : (
-              <img key={wp.custom.path} className="ready" alt="" src={convertFileSrc(wp.custom.path)} style={{ ...fill, zIndex: 1 }} />
+              <img key={wp.custom.path} className="ready" alt="" src={wp.custom.kind === 'url' ? wp.custom.path : convertFileSrc(wp.custom.path)} style={{ ...fill, zIndex: 1 }} />
             )
           ) : null}
           <div className="hero-scrim"></div>
