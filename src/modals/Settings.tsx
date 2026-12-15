@@ -479,7 +479,7 @@ export function Settings({ on }: { on: boolean }) {
       return
     }
     void pickBackdrop()
-      .then((picked) => {
+      .then(async (picked) => {
         if (!picked) return
         const mediaUrl = picked.kind === 'video' ? convertFileSrc(picked.path) : convertFileSrc(picked.path)
         const dimensions = await new Promise<{ width: number; height: number }>((resolve, reject) => {
