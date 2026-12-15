@@ -37,6 +37,14 @@ test('у каждой картинки галереи лежат и превью
   }
 })
 
+test('встроенные видеообои доступны из настроек и имеют постеры и медиафайлы', () => {
+  expect(stills.VIDEOS.map((v) => v.id)).toEqual(['bg1', 'bg2', 'bg3', 'bg4'])
+  for (const v of stills.VIDEOS) {
+    expect(existsSync(publicFile(v.poster)), v.name + ': постер нужен до загрузки видео').toBe(true)
+    expect(existsSync(fileURLToPath(new URL('../../media/bg/' + v.id + '.mp4', import.meta.url))), v.name + ': видеофайл должен быть в наборе медиа').toBe(true)
+  }
+})
+
 test('имена картинок галереи не пересекаются со сценой и своим фоном', () => {
   const ids = stills.STILLS.map((s) => s.id)
   expect(new Set(ids).size, 'две картинки под одним именем — выбрана будет первая').toBe(ids.length)
