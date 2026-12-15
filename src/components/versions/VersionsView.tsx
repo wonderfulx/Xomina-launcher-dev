@@ -151,7 +151,6 @@ export function VersionsView() {
 
       <div className="vz-all-versions">
         <button type="button" className="btn md secondary" onClick={() => openModal('nbModal')}>
-          <Icon id="i-list" />
           {t('Все версии и загрузчики')}
         </button>
       </div>
