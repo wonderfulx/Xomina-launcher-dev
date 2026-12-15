@@ -187,7 +187,7 @@
     ],
     "publisher": "xom (xomina)",
     "homepage": "https://github.com/wonderfulx/Xomina-launcher-dev",
-    "copyright": "© 2026 Millida (Roman Babaskin)",
+    "copyright": "© 2026 Xom",
     "category": "Game",
     "shortDescription": "Лаунчер Minecraft",
     "longDescription": "Xomina Launcher — Minecraft, моды и сборки.",
@@ -241,6 +241,7 @@
     "deep-link": {
       "desktop": {
         "schemes": [
+          "xom",
           "millida"
         ]
       }
