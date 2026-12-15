@@ -6,7 +6,7 @@ import { onRenderGate, renderLive } from '../../lib/renderGate'
 import { gpuLite } from '../../lib/gpuLite'
 import { liteOn, onLiteChange } from '../../lib/liteMode'
 import { showToast } from '../../state/ui'
-import { VIEW_PREFS_EVENT, bgAnimOn } from '../../state/viewPrefs'
+import { VIEW_PREFS_EVENT, bgAnimOn, useViewPrefs, type ParticleMode } from '../../state/viewPrefs'
 import { backdropOf, useWallpaper } from '../../state/wallpaper'
 import { makePal, paintScene, paintVignette, paintWaiting, stageGrid } from './stageArt'
 import type { Pal } from './stageArt'
@@ -231,22 +231,26 @@ interface Spark {
   size: number
   star: boolean
   color?: string
+  mode: ParticleMode
 }
 
-function spawnSpark(w: number, h: number, now: number, star = false, colors?: string[]): Spark {
-  const x = colors ? w * (0.1 + Math.random() * 0.8) : star ? w * (0.2 + Math.random() * 0.6) : w * (0.32 + Math.random() * 0.36)
-  const y = star ? h * (0.12 + Math.random() * 0.5) : h * (0.35 + Math.random() * 0.4)
+function spawnSpark(w: number, h: number, now: number, star = false, colors?: string[], mode: ParticleMode = 'magic'): Spark {
+  const snow = mode === 'snow'
+  const ember = mode === 'embers'
+  const x = snow ? Math.random() * w : colors ? w * (0.1 + Math.random() * 0.8) : star ? w * (0.2 + Math.random() * 0.6) : w * (0.32 + Math.random() * 0.36)
+  const y = snow ? -Math.random() * h : star ? h * (0.12 + Math.random() * 0.5) : h * (0.35 + Math.random() * 0.4)
   return {
     x,
     y,
-    vy: star ? 0 : 10 + Math.random() * 22,
+    vy: star ? 0 : snow ? -(8 + Math.random() * 12) : 10 + Math.random() * 22,
     sway: Math.random() * Math.PI * 2,
     born: now,
     life: star ? 700 + Math.random() * 500 : 2600 + Math.random() * 2600,
     warm: Math.random() < 0.4,
-    size: star ? 3 : Math.random() < 0.3 ? 8 : 5,
+    size: star ? 3 : snow ? 2 + Math.floor(Math.random() * 3) : ember ? 3 + Math.floor(Math.random() * 4) : Math.random() < 0.3 ? 8 : 5,
     star,
-    color: colors && !star ? colors[Math.floor(Math.random() * colors.length)] : undefined,
+    mode,
+    color: snow ? '#eaf5ff' : ember ? ['#ffcc75', '#ff914d', '#ed6844'][Math.floor(Math.random() * 3)] : colors && !star ? colors[Math.floor(Math.random() * colors.length)] : undefined,
   }
 }
 
@@ -291,6 +295,7 @@ export function PixelField({ on, look }: { on: boolean; look?: FieldLook }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const fxRef = useRef<HTMLCanvasElement>(null)
   const picked = useWallpaper(backdropOf)
+  const particleMode = useViewPrefs((s) => s.particleMode)
   const backdrop = look ? null : picked
 
   useEffect(() => {
@@ -324,8 +329,8 @@ export function PixelField({ on, look }: { on: boolean; look?: FieldLook }) {
       cv.height = scene.H
       // Искр без движения нет — и буфер под них не нужен.
       if (fx) {
-        fx.width = still() ? 0 : scene.W
-        fx.height = still() ? 0 : scene.H
+        fx.width = still() || particleMode === 'off' ? 0 : scene.W
+        fx.height = still() || particleMode === 'off' ? 0 : scene.H
       }
       paint(ctx, scene, performance.now(), false)
     }
@@ -344,18 +349,19 @@ export function PixelField({ on, look }: { on: boolean; look?: FieldLook }) {
       if (now - lastFrame < gap) return
       lastFrame = now
       paint(ctx, scene, now, true)
-      if (fxg) {
+      if (fxg && particleMode !== 'off') {
         const w = scene.W / scene.dpr
         const h = scene.H / scene.dpr
         sparks = sparks.filter((p) => now - p.born < p.life)
-        while (sparks.filter((p) => !p.star).length < 34) {
-          const p = spawnSpark(w, h, now, false, look?.colors)
+        const target = particleMode === 'snow' ? 42 : particleMode === 'embers' ? 24 : particleMode === 'stars' ? 0 : 34
+        while (sparks.filter((p) => !p.star).length < target) {
+          const p = spawnSpark(w, h, now, false, look?.colors, particleMode)
           p.born -= Math.random() * p.life * 0.9
           sparks.push(p)
         }
-        if (now > nextStar) {
-          sparks.push(spawnSpark(w, h, now, true, look?.colors))
-          nextStar = now + 350 + Math.random() * 700
+        if (particleMode === 'stars' || now > nextStar) {
+          sparks.push(spawnSpark(w, h, now, true, look?.colors, particleMode))
+          nextStar = now + (particleMode === 'stars' ? 180 : 350) + Math.random() * (particleMode === 'stars' ? 240 : 700)
         }
         paintSparks(fxg, sparks, now, scene.dpr, scene.pal)
       }
@@ -408,7 +414,7 @@ export function PixelField({ on, look }: { on: boolean; look?: FieldLook }) {
       offLite()
       window.removeEventListener(ACCENT_EVENT, onAccent)
     }
-  }, [on, backdrop, look])
+  }, [on, backdrop, look, particleMode])
 
   return (
     <>
