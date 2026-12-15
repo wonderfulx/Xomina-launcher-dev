@@ -47,11 +47,11 @@ pub fn open_game_folder() { engine::open_game_folder(); }
 pub fn open_antivirus_settings() { engine::open_antivirus_settings(); }
 
 #[tauri::command]
-#[tauri::command]
 pub async fn download_wallpaper_url(url: String, kind: String) -> Result<engine::CustomWallpaper, String> {
     engine::download_wallpaper_url(url, kind).await
 }
 
+#[tauri::command]
 pub async fn pick_wallpaper() -> Result<Option<engine::CustomWallpaper>, String> {
     engine::pick_wallpaper().await
 }
