@@ -93,7 +93,7 @@ interface WallpaperState {
 /** The picture the scene is painted over, or null for the plain scene in the button colour. */
 export const backdropOf = (s: Pick<WallpaperState, 'wpCur' | 'custom'>): string | null => {
   if (s.wpCur !== 'custom') return stillOf(s.wpCur)?.src ?? null
-  if (!s.custom || s.custom.kind === 'video') return null
+  if (!s.custom || s.custom.kind === 'video' || s.custom.kind === 'video-url') return null
   return s.custom.kind === 'url' ? s.custom.path : convertFileSrc(s.custom.path)
 }
 
