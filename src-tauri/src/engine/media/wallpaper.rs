@@ -78,6 +78,82 @@ pub async fn pick_wallpaper() -> Result<Option<CustomWallpaper>, String> {
     }))
 }
 
+
+/// Download a wallpaper from a vetted public media host. Redirects are disabled so a
+/// remote server cannot redirect the launcher to localhost or a private network.
+pub async fn download_wallpaper_url(raw: String, kind: String) -> Result<CustomWallpaper, String> {
+    use std::io::Cursor;
+    use futures::StreamExt;
+    let url = url::Url::parse(&raw).map_err(|_| "Некорректная ссылка".to_string())?;
+    if url.scheme() != "https" || !url.username().is_empty() || url.password().is_some() {
+        return Err("Разрешены только публичные HTTPS-ссылки".into());
+    }
+    let host = url.host_str().unwrap_or_default().to_ascii_lowercase();
+    let allowed = [
+        "images.unsplash.com", "images.pexels.com", "upload.wikimedia.org",
+        "cdn.pixabay.com", "videos.pexels.com", "cdn.coverr.co",
+        "assets.mixkit.co", "media.githubusercontent.com",
+    ];
+    if !allowed.contains(&host.as_str()) {
+        return Err("Источник пока не поддерживается. Используй Unsplash, Pexels, Pixabay или Wikimedia.".into());
+    }
+    if !matches!(kind.as_str(), "image" | "video") {
+        return Err("Неподдерживаемый тип медиа".into());
+    }
+    let http = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(std::time::Duration::from_secs(90))
+        .build().map_err(|e| e.to_string())?;
+    let response = http.get(url).send().await.map_err(|e| net_err(&e))?;
+    if !response.status().is_success() {
+        return Err(format!("Сервер вернул HTTP {}", response.status().as_u16()));
+    }
+    let max_bytes: usize = if kind == "video" { 100 * 1024 * 1024 } else { 32 * 1024 * 1024 };
+    if response.content_length().is_some_and(|n| n > max_bytes as u64) {
+        return Err("Файл слишком большой (максимум 100 МБ для видео и 32 МБ для изображений)".into());
+    }
+    let mut stream = response.bytes_stream();
+    let mut bytes = Vec::new();
+    while let Some(chunk) = stream.next().await {
+        let chunk = chunk.map_err(|e| net_err(&e))?;
+        if bytes.len().saturating_add(chunk.len()) > max_bytes {
+            return Err("Файл превышает допустимый размер".into());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    let ext = if kind == "image" {
+        let (mime, ext) = image_type(&bytes).ok_or_else(|| "Ссылка не вернула PNG, JPEG или WebP".to_string())?;
+        let _ = mime;
+        let reader = image::ImageReader::new(Cursor::new(&bytes)).with_guessed_format().map_err(|e| e.to_string())?;
+        let (width, height) = reader.into_dimensions().map_err(|e| e.to_string())?;
+        if !((width >= 1920 && height >= 1080) || (width >= 1080 && height >= 1920)) {
+            return Err("Обои должны быть не меньше 1920×1080".into());
+        }
+        ext
+    } else if bytes.get(4..8) == Some(b"ftyp".as_slice()) {
+        "mp4"
+    } else if bytes.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
+        "webm"
+    } else {
+        return Err("Ссылка не вернула MP4 или WebM".into());
+    };
+    let dir = wallpaper_dir();
+    let file_name = unique_name(ext);
+    let dest = dir.join(&file_name);
+    let target = dest.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        std::fs::write(&target, bytes).map_err(|e| e.to_string())?;
+        prune_wallpapers(&dir);
+        Ok::<(), String>(())
+    }).await.map_err(|e| e.to_string())??;
+    Ok(CustomWallpaper {
+        kind,
+        path: dest.to_string_lossy().to_string(),
+        name: file_name,
+    })
+}
+
 fn wallpaper_dir() -> PathBuf {
     data_dir().join("wallpaper")
 }
