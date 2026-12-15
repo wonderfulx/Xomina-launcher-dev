@@ -315,6 +315,7 @@ export function Settings({ on }: { on: boolean }) {
   const bgAnim = useViewPrefs((s) => s.bgAnim)
   const tabMs = useViewPrefs((s) => s.tabMs)
   const perf = useViewPrefs((s) => s.perf)
+  const particleMode = useViewPrefs((s) => s.particleMode)
   const layout = useLayout((s) => s.layout)
   useAccounts()
   useMoney()
@@ -799,6 +800,19 @@ export function Settings({ on }: { on: boolean }) {
           </Row>
           <Row title={t('Живой фон')} keys="фон анимация сцена лобби волна искры">
             <Toggle label={t('Живой фон')} on={bgAnim} onChange={() => useViewPrefs.getState().setBgAnim(!bgAnim)} />
+          </Row>
+          <Row title="Частицы и эффекты" keys="частицы эффекты искры магия снег угольки звёзды отключить">
+            <Segs<string>
+              value={particleMode}
+              options={[
+                ['magic', 'Магия'],
+                ['snow', 'Снег'],
+                ['embers', 'Угольки'],
+                ['stars', 'Звёзды'],
+                ['off', 'Выкл'],
+              ]}
+              onPick={(v) => useViewPrefs.getState().setParticleMode(v as import('../state/viewPrefs').ParticleMode)}
+            />
           </Row>
           <AmbienceRows />
           <Row title={t('Переход между вкладками')} keys="переход вкладки скорость длительность плавность анимация">
