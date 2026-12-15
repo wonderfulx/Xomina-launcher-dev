@@ -1,4 +1,4 @@
-use millida_launcher_lib::engine;
+use xom_launcher_lib::engine;
 use std::io::Read;
 
 #[test]
