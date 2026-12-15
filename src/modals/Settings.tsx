@@ -259,6 +259,7 @@ export function Settings({ on }: { on: boolean }) {
   // «Авто — под мой ПК» по умолчанию; просмотр вкладки ничего не сохраняет.
   const [accent, setAccent] = useState(initialAccent)
   const [customHex, setCustomHex] = useState(initialCustomHex)
+  const [fontChoice, setFontChoice] = useState(() => readPref('m-ui-font', 'system'))
   const [pickerOpen, setPickerOpen] = useState(false)
   const [overlay, setOverlay] = useState<OverlayState>({
     enabled: false,
@@ -319,6 +320,16 @@ export function Settings({ on }: { on: boolean }) {
   useMoney()
   const acc = getAccount()
   const millidaAcc = getMillidaAccount()
+
+  useEffect(() => {
+    const fonts: Record<string, string> = {
+      system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      rounded: '"Trebuchet MS", "Segoe UI", sans-serif',
+      classic: 'Georgia, "Times New Roman", serif',
+    }
+    document.documentElement.style.fontFamily = fonts[fontChoice] || fonts.system
+    writePref('m-ui-font', fonts[fontChoice] ? fontChoice : 'system')
+  }, [fontChoice])
 
   const offerStableReturn = async () => {
     setReturning(true)
@@ -472,6 +483,22 @@ export function Settings({ on }: { on: boolean }) {
         <Group title={t('Язык')}>
           <Row title={t('Язык интерфейса')} keys="язык language">
             <LangPicker variant="field" />
+          </Row>
+        </Group>
+      </Block>
+
+      <Block keys="шрифт интерфейса типографика оформление">
+        <Group title={t('Шрифт интерфейса')}>
+          <Row title={t('Начертание')} keys="шрифт системный округлый классический текст">
+            <Segs<string>
+              value={fontChoice}
+              options={[
+                ['system', t('Системный')],
+                ['rounded', t('Округлый')],
+                ['classic', t('Классический')],
+              ]}
+              onPick={setFontChoice}
+            />
           </Row>
         </Group>
       </Block>
