@@ -11,7 +11,7 @@ members = [".", "voice"]
 default-members = [".", "voice"]
 
 [lib]
-name = "millida_launcher_lib"
+name = "xom_launcher_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]
@@ -75,7 +75,7 @@ lewton = "0.10"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 tauri-plugin-global-shortcut = "2.3.2"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
-millida-voice = { path = "voice" }
+xom-voice = { path = "voice" }
 
 [target.'cfg(windows)'.dependencies]
 # DPAPI for device.key: the file is useless outside the Windows account.
@@ -133,7 +133,7 @@ codegen-units = 1
 
 # The app crate is the critical path of a release build: with a single codegen
 # unit it compiles serially long after every dependency has finished.
-[profile.release.package.millida-launcher]
+[profile.release.package.xom-launcher]
 codegen-units = 16
 # CI keeps the incremental state of this crate between releases, so a release
 # recompiles what changed instead of the whole crate.
