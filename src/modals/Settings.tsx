@@ -482,17 +482,22 @@ export function Settings({ on }: { on: boolean }) {
       .then((picked) => {
         if (!picked) return
         const mediaUrl = picked.kind === 'video' ? convertFileSrc(picked.path) : convertFileSrc(picked.path)
-        if (picked.kind === 'video') {
-          const dimensions = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+        const dimensions = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+          if (picked.kind === 'video') {
             const probe = document.createElement('video')
             probe.preload = 'metadata'
             probe.onloadedmetadata = () => resolve({ width: probe.videoWidth, height: probe.videoHeight })
             probe.onerror = () => reject(new Error('Video metadata unavailable'))
             probe.src = mediaUrl
-          })
-          if (!((dimensions.width >= 1920 && dimensions.height >= 1080) || (dimensions.width >= 1080 && dimensions.height >= 1920))) {
-            throw new Error(t('Видео должно быть не меньше 1920×1080'))
+          } else {
+            const probe = new Image()
+            probe.onload = () => resolve({ width: probe.naturalWidth, height: probe.naturalHeight })
+            probe.onerror = () => reject(new Error('Image metadata unavailable'))
+            probe.src = mediaUrl
           }
+        })
+        if (!((dimensions.width >= 1920 && dimensions.height >= 1080) || (dimensions.width >= 1080 && dimensions.height >= 1920))) {
+          throw new Error(picked.kind === 'video' ? t('Видео должно быть не меньше 1920×1080') : t('Обои должны быть не меньше 1920×1080'))
         }
         wp.addCustom(picked)
       })
@@ -708,13 +713,13 @@ export function Settings({ on }: { on: boolean }) {
                 inputMode="url"
                 autoComplete="url"
                 maxLength={2048}
-                aria-label={t('Ссылка на изображение')}
-                placeholder="https://example.com/wallpaper.jpg"
+                aria-label={t('Ссылка на обои или видео')}
+                placeholder="HTTPS URL · Unsplash / Pexels / Wikimedia"
                 value={backdropUrl}
                 onChange={(e) => setBackdropUrl(e.currentTarget.value)}
               />
               <button type="button" disabled={!backdropUrl.trim()} onClick={() => void addBackdropUrl()}>
-                <Icon id="i-link" /> {t('Добавить по ссылке')}
+                <Icon id="i-link" /> {t('Скачать обои / видео')}
               </button>
             </div>
           </div>
