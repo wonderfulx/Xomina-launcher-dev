@@ -27,7 +27,7 @@ function readCustom(): CustomWp | null {
 function readGallery(): CustomWp[] {
   try {
     const v = JSON.parse(localStorage.getItem('m-wp-gallery') || 'null')
-    if (Array.isArray(v) && v.length) return v.filter((x) => x && x.path).slice(0, 4)
+    if (Array.isArray(v) && v.length) return v.filter((x) => x && x.path).slice(0, 24)
   } catch {}
   const single = readCustom()
   return single ? [single] : []
@@ -93,7 +93,8 @@ interface WallpaperState {
 /** The picture the scene is painted over, or null for the plain scene in the button colour. */
 export const backdropOf = (s: Pick<WallpaperState, 'wpCur' | 'custom'>): string | null => {
   if (s.wpCur !== 'custom') return stillOf(s.wpCur)?.src ?? null
-  return s.custom && s.custom.kind !== 'video' ? convertFileSrc(s.custom.path) : null
+  if (!s.custom || s.custom.kind === 'video') return null
+  return s.custom.kind === 'url' ? s.custom.path : convertFileSrc(s.custom.path)
 }
 
 export const useWallpaper = create<WallpaperState>((set) => ({
@@ -120,7 +121,7 @@ export const useWallpaper = create<WallpaperState>((set) => ({
   },
   addCustom: (c) =>
     set((s) => {
-      const gallery = [c, ...s.gallery.filter((x) => x.path !== c.path)].slice(0, 4)
+      const gallery = [c, ...s.gallery.filter((x) => x.path !== c.path)].slice(0, 24)
       writePref('m-wp-gallery', JSON.stringify(gallery))
       writePref('m-wp-custom', JSON.stringify(c))
       writePref('m-wp', 'custom')
