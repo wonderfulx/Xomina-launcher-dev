@@ -11,11 +11,11 @@ use std::sync::{mpsc, Arc, Mutex};
 use std::time::Duration;
 
 use base64::Engine as _;
-use millida_voice::client::{Config, Events, Gains, VoiceClient, MAX_VOLUME_PERCENT};
-use millida_voice::dsp::{Noise, Processing};
-use millida_voice::link::Session;
-use millida_voice::party::{party_voice_player, valid_party_id};
-use millida_voice::wire::{parse_uuid, Uuid};
+use xom_voice::client::{Config, Events, Gains, VoiceClient, MAX_VOLUME_PERCENT};
+use xom_voice::dsp::{Noise, Processing};
+use xom_voice::link::Session;
+use xom_voice::party::{party_voice_player, valid_party_id};
+use xom_voice::wire::{parse_uuid, Uuid};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter};
