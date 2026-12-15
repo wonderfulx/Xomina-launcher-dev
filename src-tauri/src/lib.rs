@@ -540,6 +540,7 @@ pub fn run() {
             commands::system::minecraft_news,
             commands::profiles::set_screenshot_note,
             commands::profiles::crop_screenshot,
+            commands::system::download_wallpaper_url,
             commands::system::pick_wallpaper,
             commands::system::publish_wallpaper,
             commands::system::save_library_wallpaper,
