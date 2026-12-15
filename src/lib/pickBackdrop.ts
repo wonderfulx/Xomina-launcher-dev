@@ -43,3 +43,26 @@ export const canPickBackdrop = () => hasTauri() || import.meta.env.DEV
 export function pickBackdrop(): Promise<CustomWp | null> {
   return hasTauri() ? pickWallpaper() : pickInBrowser()
 }
+
+
+/** Accept only public HTTPS image URLs. Loading the image before saving catches broken links;
+ * the URL is rendered directly so the launcher does not proxy or silently download remote media. */
+export async function pickBackdropUrl(raw: string): Promise<CustomWp> {
+  const value = raw.trim()
+  if (!value || value.length > 2048) throw new Error('Invalid image URL')
+  const url = new URL(value)
+  if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Use a public HTTPS image URL')
+  const host = url.hostname.toLowerCase()
+  if (
+    host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') ||
+    host === '127.0.0.1' || host === '::1' || /^10\./.test(host) ||
+    /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+  ) throw new Error('Private network URLs are not allowed')
+  await new Promise<void>((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => image.naturalWidth > 0 ? resolve() : reject(new Error('URL is not an image'))
+    image.onerror = () => reject(new Error('Image URL could not be loaded'))
+    image.src = url.href
+  })
+  return { kind: 'url', path: url.href, name: decodeURIComponent(url.pathname.split('/').pop() || url.hostname).slice(0, 80) }
+}
