@@ -1085,6 +1085,8 @@ export interface CustomWallpaperFile {
   name: string
 }
 export const pickWallpaper = () => invoke<CustomWallpaperFile | null>('pick_wallpaper')
+export const downloadWallpaperUrl = (url: string, kind: 'image' | 'video') =>
+  invoke<CustomWallpaperFile>('download_wallpaper_url', { url, kind })
 export interface PublishedWallpaper {
   id: string
   name: string
