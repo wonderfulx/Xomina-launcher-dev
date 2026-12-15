@@ -1327,7 +1327,7 @@ export function Settings({ on }: { on: boolean }) {
         <div className="s2-hero">
           {/* Раздел тестировщиков: семь быстрых нажатий на логотип — поле пина (lib/nyLab). */}
           <img
-            src="/millida-logo.svg"
+            src="/xom-logo.svg"
             alt=""
             width={48}
             height={48}
