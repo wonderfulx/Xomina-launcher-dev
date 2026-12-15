@@ -809,6 +809,8 @@ export function Settings({ on }: { on: boolean }) {
                 ['snow', 'Снег'],
                 ['embers', 'Угольки'],
                 ['stars', 'Звёзды'],
+                ['fireflies', 'Светлячки'],
+                ['rain', 'Дождь'],
                 ['off', 'Выкл'],
               ]}
               onPick={(v) => useViewPrefs.getState().setParticleMode(v as import('../state/viewPrefs').ParticleMode)}
