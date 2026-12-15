@@ -649,7 +649,7 @@ export function Settings({ on }: { on: boolean }) {
                     <Icon id="i-play" />
                   </span>
                 ) : (
-                  <img src={convertFileSrc(c.path)} alt="" />
+                  <img src={c.kind === 'url' ? c.path : convertFileSrc(c.path)} alt="" />
                 )}
                 <span>{c.name || t('Свой фон')}</span>
                 {c.kind !== 'video' ? (
