@@ -609,7 +609,7 @@ pub fn verify_within(file: &Path, signature: &str, limit: Duration) -> Result<()
     within(limit, move || verify(&file, &signature)).unwrap_or_else(|| {
         Err(format!(
             "проверка подписи не закончилась за {} с. Обычно файл держит антивирус (VBA32 и другие): \
-             добавьте Millida Launcher и папку %TEMP% в исключения или отключите его на минуту и запустите установщик снова",
+             добавьте Xom Launcher и папку %TEMP% в исключения или отключите его на минуту и запустите установщик снова",
             limit.as_secs()
         ))
     })
@@ -635,7 +635,7 @@ pub fn run_installer(file: &Path, cwd: &Path) -> Result<(), String> {
             // Not killed: it may be halfway through copying files. The player is told why the window ends.
             None if started.elapsed() > SETUP_LIMIT => {
                 return Err(format!(
-                    "установка не закончилась за {} мин. Скорее всего антивирус проверяет файлы: дождитесь его или добавьте Millida Launcher в исключения и запустите установщик снова",
+                    "установка не закончилась за {} мин. Скорее всего антивирус проверяет файлы: дождитесь его или добавьте Xom Launcher в исключения и запустите установщик снова",
                     SETUP_LIMIT.as_secs() / 60
                 ));
             }
