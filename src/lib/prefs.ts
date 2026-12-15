@@ -73,6 +73,8 @@ const DURABLE = [
   'm-bedrock-hint',
   // Читает и ядро: одни options.txt на все сборки, пока не выключено (common_share.rs).
   'm-sync-options',
+  // Выбор шрифта интерфейса должен переживать выход через трей и перезапуск.
+  'm-ui-font',
 ] as const
 
 export type PrefKey = (typeof DURABLE)[number]
