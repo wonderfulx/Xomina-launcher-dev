@@ -22,9 +22,9 @@ export const LAUNCHER_API = API_OVERRIDE || (DEV_LOCAL ? '/papi/v2' : 'https://a
 
 /// Modrinth и CurseForge недоступны в России без VPN, поэтому и каталог, и
 /// картинки идут через наш API: он же отдаёт их с собственного адреса.
-export const MODRINTH_API = LAUNCHER_API + '/launcher/mr'
+export const MODRINTH_API = 'https://api.modrinth.com'
 
-const SHARED_PREFIXES = [MODRINTH_API + '/', LAUNCHER_API + '/launcher/cf/']
+const SHARED_PREFIXES = [LAUNCHER_API + '/launcher/cf/']
 
 /// Modrinth and CurseForge answers are the same for every player. In the app they go through the core, which sends
 /// them without the account token and with a conditional header: only such a request lets the shield cache the answer.
@@ -40,7 +40,6 @@ export async function sharedFetch(url: string, init?: RequestInit): Promise<Resp
 }
 
 const MIRRORED_ASSET_HOSTS = [
-  'cdn.modrinth.com',
   'edge.forgecdn.net',
   'mediafilez.forgecdn.net',
   'media.forgecdn.net',
