@@ -65,6 +65,46 @@ pub async fn pick_wallpaper() -> Result<Option<CustomWallpaper>, String> {
     let Some(src) = picked else { return Ok(None) };
     let ext = src.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     let kind = if matches!(ext.as_str(), "mp4" | "webm" | "mov" | "m4v") { "video" } else { "image" };
+
+    // Enforce the media limits in the native layer too: renderer-side checks are
+    // UX only and must not be the security boundary for files copied into app data.
+    let metadata = std::fs::metadata(&src).map_err(|e| e.to_string())?;
+    if !metadata.is_file() {
+        return Err("Выбранный объект не является файлом".into());
+    }
+    let max_bytes = if kind == "video" { 100 * 1024 * 1024 } else { 32 * 1024 * 1024 };
+    if metadata.len() > max_bytes {
+        return Err(if kind == "video" {
+            "Видео слишком большое (максимум 100 МБ)".into()
+        } else {
+            "Изображение слишком большое (максимум 32 МБ)".into()
+        });
+    }
+
+    if kind == "image" {
+        if !matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "webp") {
+            return Err("Поддерживаются PNG, JPG и WebP".into());
+        }
+        let reader = image::ImageReader::open(&src)
+            .and_then(|r| r.with_guessed_format())
+            .map_err(|e| format!("Не удалось прочитать изображение: {e}"))?;
+        let (width, height) = reader.into_dimensions()
+            .map_err(|e| format!("Не удалось прочитать размеры изображения: {e}"))?;
+        if !((width >= 1920 && height >= 1080) || (width >= 1080 && height >= 1920)) {
+            return Err("Обои должны быть не меньше 1920×1080".into());
+        }
+    } else {
+        let mut signature = [0u8; 12];
+        use std::io::Read;
+        let mut file = std::fs::File::open(&src).map_err(|e| e.to_string())?;
+        let count = file.read(&mut signature).map_err(|e| e.to_string())?;
+        let is_mp4 = count >= 8 && &signature[4..8] == b"ftyp";
+        let is_webm = count >= 4 && signature[..4] == [0x1A, 0x45, 0xDF, 0xA3];
+        if !is_mp4 && !is_webm {
+            return Err("Файл не похож на MP4 или WebM".into());
+        }
+    }
+
     let dir = wallpaper_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let name = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "wallpaper".into());
