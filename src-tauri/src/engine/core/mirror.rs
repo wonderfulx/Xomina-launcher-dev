@@ -206,12 +206,12 @@ fn source_of(url: &str) -> Option<Source> {
 
 /// Тот же ресурс, но через наш API. `None` — адрес, который зеркалить нечем.
 pub(crate) fn proxy_url(url: &str) -> Option<String> {
-    if let Some(path) = url.strip_prefix(MODRINTH_API) {
-        return Some(format!("{}/launcher/mr/{}", MILLIDA_API, path));
+    // Xomina uses Modrinth directly, even when the network is unavailable.
+    if url.starts_with(MODRINTH_API) || host_of(url).as_deref() == Some(MODRINTH_FILE_HOST) {
+        return None;
     }
     let host = host_of(url)?;
-    if host == MODRINTH_FILE_HOST
-        || FORGE_FILE_HOSTS.contains(&host.as_str())
+    if FORGE_FILE_HOSTS.contains(&host.as_str())
         || LOADER_HOSTS.contains(&host.as_str())
         || java_source(url, &host)
         || MOJANG_HOSTS.contains(&host.as_str())
@@ -302,17 +302,17 @@ mod tests {
             ),
             (
                 "https://api.modrinth.com/v2/search?limit=20",
-                Some("https://api.millida.net/v2/launcher/mr/v2/search?limit=20"),
+                None,
                 "каталог модов",
             ),
             (
                 "https://api.modrinth.com/v2/project/sodium/version",
-                Some("https://api.millida.net/v2/launcher/mr/v2/project/sodium/version"),
+                None,
                 "версии проекта",
             ),
             (
                 "https://cdn.modrinth.com/data/AAA/versions/1/mod.jar",
-                Some("https://api.millida.net/v2/launcher/dl?url=https%3A%2F%2Fcdn.modrinth.com%2Fdata%2FAAA%2Fversions%2F1%2Fmod.jar"),
+                None,
                 "файл мода с CDN Modrinth",
             ),
             (
@@ -373,7 +373,7 @@ mod tests {
     /// сотен файлов не ждал таймаут на каждом; ответ сервера статусом — нет.
     #[test]
     fn only_a_network_wall_on_a_direct_route_moves_to_the_mirror() {
-        let jar = "https://cdn.modrinth.com/data/AAA/versions/1/mod.jar";
+        let jar = "https://edge.forgecdn.net/files/1/2/mod.jar";
         let cases: [(&str, &str, bool, &str); 5] = [
             (jar, "x: нет связи (operation timed out)", true, "прямой Modrinth не отвечает"),
             (jar, "x: обрыв загрузки (нет связи (connection reset))", true, "тело встало посреди файла"),
@@ -384,7 +384,15 @@ mod tests {
         for (route, err, want, why) in cases {
             assert_eq!(abandon_direct(route, err), want, "{}", why);
         }
-        assert!(MODRINTH_DEMOTED.swap(false, Ordering::Relaxed), "отказ прямого пути обязан пометить источник");
+        assert!(FORGE_DEMOTED.swap(false, Ordering::Relaxed), "отказ прямого пути обязан пометить источник");
+    }
+
+    #[tokio::test]
+    async fn modrinth_never_uses_upstream_proxy() {
+        for url in ["https://api.modrinth.com/v2/search", "https://cdn.modrinth.com/data/a/mod.jar"] {
+            assert_eq!(routes(url).await, vec![url.to_string()]);
+            assert!(!abandon_direct(url, "нет связи"));
+        }
     }
 
     /// Asset objects are judged apart from the rest of Mojang: a reset on libraries must not
