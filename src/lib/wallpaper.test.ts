@@ -67,6 +67,7 @@ test('какая картинка ложится под сцену', () => {
     ['галерея', { wpCur: 'bg5', custom: null }, '/lobby/world.webp', 'картинка галереи берётся полным кадром, не превью'],
     ['убранная из галереи', { wpCur: 'bg1', custom: null }, null, 'имя, которого в галерее нет, даёт сцену, а не пустой экран'],
     ['свой фон', { wpCur: 'custom', custom: own }, own.path, 'своя картинка идёт как есть'],
+    ['фон по HTTPS-ссылке', { wpCur: 'custom', custom: { kind: 'url', path: 'https://images.example/wallpaper.webp', name: 'remote' } }, 'https://images.example/wallpaper.webp', 'удалённый адрес используется напрямую, без преобразования в локальный asset URL'],
     ['свой ролик', { wpCur: 'custom', custom: clip }, null, 'ролик холст не рисует: стоит сцена, а не чёрный фон'],
     ['свой фон без файла', { wpCur: 'custom', custom: null }, null, 'запись стёрта — стоит сцена'],
     ['своя картинка при выбранной галерее', { wpCur: 'bg4', custom: own }, '/bg/bg4-wide.webp', 'загруженная картинка не перебивает выбранную из галереи'],
