@@ -86,8 +86,9 @@ pub async fn pick_wallpaper() -> Result<Option<CustomWallpaper>, String> {
             return Err("Поддерживаются PNG, JPG и WebP".into());
         }
         let reader = image::ImageReader::open(&src)
-            .and_then(|r| r.with_guessed_format())
-            .map_err(|e| format!("Не удалось прочитать изображение: {e}"))?;
+            .map_err(|e| format!("Не удалось открыть изображение: {e}"))?
+            .with_guessed_format()
+            .map_err(|e| format!("Не удалось определить формат изображения: {e}"))?;
         let (width, height) = reader.into_dimensions()
             .map_err(|e| format!("Не удалось прочитать размеры изображения: {e}"))?;
         if !((width >= 1920 && height >= 1080) || (width >= 1080 && height >= 1920)) {
