@@ -64,7 +64,6 @@ export async function pickBackdropUrl(raw: string): Promise<CustomWp> {
     host.startsWith('[') || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host)
   ) throw new Error('Use a public hostname, not a local or IP address')
 
-  const name = decodeURIComponent(url.pathname.split('/').pop() || url.hostname).slice(0, 80)
   const image = await new Promise<{ width: number; height: number } | null>((resolve) => {
     const probe = new Image()
     probe.onload = () => resolve({ width: probe.naturalWidth, height: probe.naturalHeight })
