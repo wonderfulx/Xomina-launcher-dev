@@ -39,6 +39,7 @@ const DURABLE = [
   'm-anim-bg',
   'm-tab-ms',
   'm-perf-mode',
+  'm-particle-mode',
   'm-ptheme',
   'm-layout',
   'm-ptheme-prev',
