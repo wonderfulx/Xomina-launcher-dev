@@ -997,6 +997,15 @@ export interface MillidaLoginPoll {
 // The issued tokens stay in the core vault; only the signed-in user comes back.
 export const millidaLoginPoll = (deviceCode: string) => invoke<MillidaLoginPoll>('millida_login_poll', { deviceCode })
 
+export interface ModerationReportResult {
+  ok: boolean
+  report_id: string
+}
+
+/** The Millida bearer token stays in the Rust vault; only the report result returns to the UI. */
+export const submitModerationReport = (targetSubject: string, category: string, details = '') =>
+  invoke<ModerationReportResult>('submit_moderation_report', { targetSubject, category, details })
+
 export const millidaLogout = () => invoke<void>('millida_logout')
 
 export const apiReachability = () => invoke<unknown>('api_reachability')

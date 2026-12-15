@@ -69,6 +69,83 @@ pub fn ms_session_forget(account_id: String) -> Result<(), String> {
     engine::ms_forget(&account_id)
 }
 
+
+/// Submits a moderation report using the Millida session held by the native vault.
+/// The bearer token is sent only to our fixed Supabase Edge Function endpoint.
+#[tauri::command]
+pub async fn submit_moderation_report(
+    target_subject: String,
+    category: String,
+    details: String,
+) -> Result<serde_json::Value, String> {
+    let target_subject = target_subject.trim();
+    let details = details.trim();
+    if target_subject.is_empty() || target_subject.len() > 200 || details.len() > 2000 {
+        return Err("invalid moderation report".into());
+    }
+    if !matches!(
+        category.as_str(),
+        "harassment" | "threats" | "minor_safety" | "sexual_exploitation" |
+        "drugs" | "terrorism" | "spam" | "other"
+    ) {
+        return Err("invalid moderation category".into());
+    }
+    let token = engine::millida_token().ok_or_else(|| "войдите в аккаунт Millida".to_string())?;
+    const ENDPOINT: &str = "https://icyeudgyojugijrqwkpd.supabase.co/functions/v1/submit-moderation-report";
+    const PUBLISHABLE_KEY: &str = "sb_publishable_E_ANSoRreSbUmgq03rgGIQ_3wHjIPVL";
+    const MAX_RESPONSE_BYTES: usize = 16 * 1024;
+
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(12))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|_| "не удалось подготовить защищённое соединение".to_string())?;
+    let mut response = client
+        .post(ENDPOINT)
+        .header("apikey", PUBLISHABLE_KEY)
+        .bearer_auth(token)
+        .json(&serde_json::json!({
+            "target_issuer": "millida",
+            "target_subject": target_subject,
+            "category": category,
+            "details": details
+        }))
+        .send()
+        .await
+        .map_err(|_| "не удалось отправить жалобу: проверьте соединение".to_string())?;
+
+    let status = response.status();
+    if response.content_length().is_some_and(|n| n > MAX_RESPONSE_BYTES as u64) {
+        return Err("ответ сервера слишком велик".into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| "ошибка чтения ответа сервера".to_string())? {
+        if bytes.len().saturating_add(chunk.len()) > MAX_RESPONSE_BYTES {
+            return Err("ответ сервера слишком велик".into());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+
+    if !status.is_success() {
+        return Err(match status.as_u16() {
+            401 => "сессия Millida истекла — войдите снова".into(),
+            413 => "жалоба слишком большая".into(),
+            429 => "слишком много жалоб; попробуйте позже".into(),
+            503 => "служба жалоб временно недоступна".into(),
+            _ => format!("не удалось отправить жалобу (HTTP {})", status.as_u16()),
+        });
+    }
+
+    let result: serde_json::Value = serde_json::from_slice(&bytes)
+        .map_err(|_| "сервер вернул некорректный ответ".to_string())?;
+    if result.get("ok").and_then(serde_json::Value::as_bool) != Some(true)
+        || result.get("report_id").and_then(serde_json::Value::as_str).is_none()
+    {
+        return Err("сервер не подтвердил отправку жалобы".into());
+    }
+    Ok(result)
+}
+
 /// The account list the core keeps (accounts.json); None until the window has handed its list over once.
 #[tauri::command(async)]
 pub fn accounts_load() -> Option<engine::AccountBook> {

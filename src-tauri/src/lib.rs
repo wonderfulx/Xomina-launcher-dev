@@ -749,6 +749,7 @@ pub fn run() {
             commands::accounts::millida_api,
             commands::accounts::millida_upload_raw,
             commands::accounts::millida_login_poll,
+            commands::accounts::submit_moderation_report,
             commands::accounts::millida_logout,
             commands::accounts::session_status,
             commands::accounts::api_reachability,
