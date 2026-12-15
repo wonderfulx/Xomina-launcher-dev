@@ -1107,11 +1107,8 @@ mod tests {
         let scripts = list("script-src");
         assert_eq!(
             scripts,
-            vec!["'self'".to_string(), "blob:".to_string()],
-            "script-src must stay exactly 'self' and blob:. blob: carries the website screens, which \
-             remoteUi.ts imports only after their Ed25519 signature and sha256 check out; \
-             'unsafe-inline' or 'unsafe-eval' would let injected markup run, and a remote origin \
-             would let unchecked code be loaded from the network.",
+            vec!["'self'".to_string()],
+            "script-src must stay exactly 'self'. Allowing blob: would also let injected code create and execute arbitrary blob scripts; remote UI bundles must not bypass this policy.",
         );
         assert_eq!(
             list("frame-src"),
