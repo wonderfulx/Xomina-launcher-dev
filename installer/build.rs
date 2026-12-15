@@ -14,10 +14,10 @@ fn main() {
         let mut res = winresource::WindowsResource::new();
         res.set_icon("../src-tauri/icons/icon.ico");
         res.set_manifest_file("setup.manifest");
-        res.set("ProductName", "Millida Launcher");
-        res.set("FileDescription", "Установщик Millida Launcher");
+        res.set("ProductName", "Xom Launcher");
+        res.set("FileDescription", "Установщик Xom Launcher");
         res.set("CompanyName", "Roman Babaskin");
-        res.set("LegalCopyright", "© 2026 Millida (Roman Babaskin)");
+        res.set("LegalCopyright", "© 2026 Xom");
         res.set("OriginalFilename", "MillidaLauncherSetup.exe");
         res.set_version_info(winresource::VersionInfo::FILEVERSION, 1 << 48);
         res.set_version_info(winresource::VersionInfo::PRODUCTVERSION, 1 << 48);
