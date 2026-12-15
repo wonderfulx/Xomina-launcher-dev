@@ -710,7 +710,7 @@ export function PlayHub({ on }: { on?: boolean }) {
   }
   // Переключатель «Во что играем | Каталог Millida» (владелец 24.09.2026,
   // 16:20): во второй вкладке — весь каталог как на millida.net.
-  if (all)
+  if (all && edition === 'java')
     return wrap(
       <>
         <CatalogPane
