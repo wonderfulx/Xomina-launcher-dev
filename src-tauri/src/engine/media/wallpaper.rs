@@ -91,7 +91,7 @@ pub async fn pick_wallpaper() -> Result<Option<CustomWallpaper>, String> {
             .map_err(|e| format!("Не удалось определить формат изображения: {e}"))?;
         let (width, height) = reader.into_dimensions()
             .map_err(|e| format!("Не удалось прочитать размеры изображения: {e}"))?;
-        if !((width >= 1920 && height >= 1080) || (width >= 1080 && height >= 1920)) {
+        if !is_full_hd(width, height) {
             return Err("Обои должны быть не меньше 1920×1080".into());
         }
     } else {
@@ -99,9 +99,7 @@ pub async fn pick_wallpaper() -> Result<Option<CustomWallpaper>, String> {
         use std::io::Read;
         let mut file = std::fs::File::open(&src).map_err(|e| e.to_string())?;
         let count = file.read(&mut signature).map_err(|e| e.to_string())?;
-        let is_mp4 = count >= 8 && &signature[4..8] == b"ftyp";
-        let is_webm = count >= 4 && signature[..4] == [0x1A, 0x45, 0xDF, 0xA3];
-        if !is_mp4 && !is_webm {
+        if !is_supported_video_signature(&signature[..count]) {
             return Err("Файл не похож на MP4 или WebM".into());
         }
     }
@@ -227,6 +225,15 @@ fn prune_wallpapers(dir: &Path) {
 }
 
 /// The type comes from the bytes, not the extension: the server stores what the multipart part declares.
+fn is_full_hd(width: u32, height: u32) -> bool {
+    (width >= 1920 && height >= 1080) || (width >= 1080 && height >= 1920)
+}
+
+fn is_supported_video_signature(bytes: &[u8]) -> bool {
+    (bytes.get(4..8) == Some(b"ftyp".as_slice()))
+        || bytes.starts_with(&[0x1A, 0x45, 0xDF, 0xA3])
+}
+
 fn image_type(bytes: &[u8]) -> Option<(&'static str, &'static str)> {
     if bytes.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]) {
         Some(("image/png", "png"))
@@ -384,6 +391,20 @@ mod tests {
         assert!(publish_name(&"\u{44f}".repeat(64)).is_ok(), "64 characters fit, counted as characters, not bytes");
         assert!(publish_name(&"\u{44f}".repeat(65)).is_err(), "65 characters is over the limit");
         assert!(publish_name("a\u{0}b").is_err(), "control characters are refused");
+    }
+
+    #[test]
+    fn media_resolution_and_video_signatures_are_checked() {
+        assert!(is_full_hd(1920, 1080), "Full HD landscape is accepted");
+        assert!(is_full_hd(1080, 1920), "Full HD portrait is accepted");
+        assert!(is_full_hd(2560, 1440), "QHD landscape is accepted");
+        assert!(!is_full_hd(1919, 1080), "a landscape image below Full HD is refused");
+        assert!(!is_full_hd(1080, 1079), "a portrait image below Full HD is refused");
+
+        assert!(is_supported_video_signature(b"0000ftypisom"), "ISO BMFF video signature");
+        assert!(is_supported_video_signature(&[0x1A, 0x45, 0xDF, 0xA3, 0, 0]), "WebM EBML signature");
+        assert!(!is_supported_video_signature(b"<html>error"), "HTML error pages are not video");
+        assert!(!is_supported_video_signature(b""), "empty files are not video");
     }
 
     #[test]
