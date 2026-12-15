@@ -924,7 +924,7 @@ export function Settings({ on }: { on: boolean }) {
           <Segs<SkinSource>
             value={skins}
             options={[
-              ['millida', 'Millida'],
+              ['millida', 'Xom'],
               ['mojang', t('Лицензия')],
             ]}
             onPick={(v) => {
@@ -946,7 +946,7 @@ export function Settings({ on }: { on: boolean }) {
               options={[
                 ['both', t('Везде')],
                 ['license', t('Лицензия')],
-                ['millida', 'Millida'],
+                ['millida', 'Xom'],
               ]}
               onPick={(v) => {
                 setTarget(v)
@@ -955,10 +955,10 @@ export function Settings({ on }: { on: boolean }) {
             />
           </Row>
         ) : null}
-        <Row title={t('Мод Millida')} hint={t('Скины, плащи и эмоции в игре')} keys="мод эмоции плащи">
+        <Row title={t('Мод Xom')} hint={t('Скины, плащи и эмоции в игре')} keys="мод эмоции плащи">
           <Toggle
             id="setMillidaMod"
-            label={t('Мод Millida')}
+            label={t('Мод Xom')}
             on={modOn}
             onChange={() => {
               const next = !modOn
@@ -1246,9 +1246,9 @@ export function Settings({ on }: { on: boolean }) {
         </Group>
       ) : null}
 
-      <Group title={t('Видно в профиле на millida.net')}>
+      <Group title={t('Видно в профиле Xom')}>
         {!hasMillida ? (
-          <Row title={t('Нужен аккаунт Millida')} keys="приватность профиль видно">
+          <Row title={t('Нужен аккаунт Xom')} keys="приватность профиль видно">
             <button className="btn sm primary" onClick={() => showLogin()}>
               <Icon id="i-login" /> {t('Войти')}
             </button>
@@ -1338,7 +1338,7 @@ export function Settings({ on }: { on: boolean }) {
             }}
           />
           <span className="s2-hero-txt">
-            <b>Millida Launcher</b>
+            <b>Xom Launcher</b>
             <small>
               {upd
                 ? updStaged
@@ -1423,7 +1423,7 @@ export function Settings({ on }: { on: boolean }) {
           keys="github исходный код открытый безопасность вирус проверить сборка">
           <button
             className="btn md secondary"
-            onClick={() => void openUrl('https://github.com/millida/launcher/releases' + (ver ? '/tag/v' + ver : '')).catch(() => {})}
+            onClick={() => void openUrl('https://github.com/wonderfulx/Xomina-launcher-dev/releases' + (ver ? '/tag/v' + ver : '')).catch(() => {})}
           >
             {t('Открыть')}
           </button>
@@ -1433,7 +1433,7 @@ export function Settings({ on }: { on: boolean }) {
             {t('Открыть')}
           </button>
         </Row>
-        <Row title={t('Тестовые версии')} hint={t('Лаунчер и мод Millida раньше всех, бывают поломки')} keys="бета тестирование обновления раньше мод">
+        <Row title={t('Тестовые версии')} hint={t('Лаунчер и мод Xom раньше всех, бывают поломки')} keys="бета тестирование обновления раньше мод">
           <Toggle
             label={t('Тестовые версии')}
             on={beta}
