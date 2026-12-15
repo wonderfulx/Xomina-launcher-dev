@@ -237,20 +237,22 @@ interface Spark {
 function spawnSpark(w: number, h: number, now: number, star = false, colors?: string[], mode: ParticleMode = 'magic'): Spark {
   const snow = mode === 'snow'
   const ember = mode === 'embers'
-  const x = snow ? Math.random() * w : colors ? w * (0.1 + Math.random() * 0.8) : star ? w * (0.2 + Math.random() * 0.6) : w * (0.32 + Math.random() * 0.36)
-  const y = snow ? -Math.random() * h : star ? h * (0.12 + Math.random() * 0.5) : h * (0.35 + Math.random() * 0.4)
+  const firefly = mode === 'fireflies'
+  const rain = mode === 'rain'
+  const x = snow || rain ? Math.random() * w : colors ? w * (0.1 + Math.random() * 0.8) : star ? w * (0.2 + Math.random() * 0.6) : w * (0.32 + Math.random() * 0.36)
+  const y = snow || rain ? -Math.random() * h : star ? h * (0.12 + Math.random() * 0.5) : h * (0.35 + Math.random() * 0.4)
   return {
     x,
     y,
-    vy: star ? 0 : snow ? -(8 + Math.random() * 12) : 10 + Math.random() * 22,
+    vy: star ? 0 : snow ? -(8 + Math.random() * 12) : rain ? -(260 + Math.random() * 280) : firefly ? 2 + Math.random() * 5 : 10 + Math.random() * 22,
     sway: Math.random() * Math.PI * 2,
     born: now,
-    life: star ? 700 + Math.random() * 500 : 2600 + Math.random() * 2600,
+    life: star ? 700 + Math.random() * 500 : rain ? 900 + Math.random() * 600 : firefly ? 4200 + Math.random() * 2800 : 2600 + Math.random() * 2600,
     warm: Math.random() < 0.4,
-    size: star ? 3 : snow ? 2 + Math.floor(Math.random() * 3) : ember ? 3 + Math.floor(Math.random() * 4) : Math.random() < 0.3 ? 8 : 5,
+    size: star ? 3 : snow ? 2 + Math.floor(Math.random() * 3) : rain ? 1 : firefly ? 2 + Math.floor(Math.random() * 2) : ember ? 3 + Math.floor(Math.random() * 4) : Math.random() < 0.3 ? 8 : 5,
     star,
     mode,
-    color: snow ? '#eaf5ff' : ember ? ['#ffcc75', '#ff914d', '#ed6844'][Math.floor(Math.random() * 3)] : colors && !star ? colors[Math.floor(Math.random() * colors.length)] : undefined,
+    color: snow ? '#eaf5ff' : rain ? '#9ccfff' : firefly ? '#c8ff83' : ember ? ['#ffcc75', '#ff914d', '#ed6844'][Math.floor(Math.random() * 3)] : colors && !star ? colors[Math.floor(Math.random() * colors.length)] : undefined,
   }
 }
 
@@ -278,6 +280,9 @@ function paintSparks(g: CanvasRenderingContext2D, list: Spark[], now: number, dp
       g.globalAlpha = Math.min(1, a + 0.25)
       g.fillStyle = '#ffffff'
       g.fillRect(px, py, u, u)
+    } else if (p.mode === 'rain') {
+      g.globalAlpha = a * 0.65
+      g.fillRect(px, py, Math.max(1, u), Math.max(3, Math.round(12 * dpr)))
     } else {
       g.fillRect(px, py, u, u)
       if (p.color) {
@@ -353,13 +358,13 @@ export function PixelField({ on, look }: { on: boolean; look?: FieldLook }) {
         const w = scene.W / scene.dpr
         const h = scene.H / scene.dpr
         sparks = sparks.filter((p) => now - p.born < p.life)
-        const target = particleMode === 'snow' ? 42 : particleMode === 'embers' ? 24 : particleMode === 'stars' ? 0 : 34
+        const target = particleMode === 'snow' ? 42 : particleMode === 'embers' ? 24 : particleMode === 'fireflies' ? 18 : particleMode === 'rain' ? 70 : particleMode === 'stars' ? 0 : 34
         while (sparks.filter((p) => !p.star).length < target) {
           const p = spawnSpark(w, h, now, false, look?.colors, particleMode)
           p.born -= Math.random() * p.life * 0.9
           sparks.push(p)
         }
-        if (particleMode === 'stars' || now > nextStar) {
+        if (particleMode === 'stars' || (particleMode !== 'rain' && particleMode !== 'fireflies' && now > nextStar)) {
           sparks.push(spawnSpark(w, h, now, true, look?.colors, particleMode))
           nextStar = now + (particleMode === 'stars' ? 180 : 350) + Math.random() * (particleMode === 'stars' ? 240 : 700)
         }
