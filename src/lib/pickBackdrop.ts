@@ -53,14 +53,19 @@ export async function pickBackdropUrl(raw: string): Promise<CustomWp> {
   const url = new URL(value)
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Use a public HTTPS image URL')
   const host = url.hostname.toLowerCase()
+  // Reject IP literals entirely: this avoids localhost, RFC1918, link-local and IPv6
+  // edge cases without relying on incomplete string checks for every private range.
   if (
     host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') ||
-    host === '127.0.0.1' || host === '::1' || /^10\./.test(host) ||
-    /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)
-  ) throw new Error('Private network URLs are not allowed')
+    host.startsWith('[') || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)
+  ) throw new Error('Use a public hostname, not a local or IP address')
   await new Promise<void>((resolve, reject) => {
     const image = new Image()
-    image.onload = () => image.naturalWidth > 0 ? resolve() : reject(new Error('URL is not an image'))
+    image.onload = () => {
+      const pixels = image.naturalWidth * image.naturalHeight
+      if (image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth <= 8192 && image.naturalHeight <= 8192 && pixels <= 32_000_000) resolve()
+      else reject(new Error('Image dimensions are too large or invalid'))
+    }
     image.onerror = () => reject(new Error('Image URL could not be loaded'))
     image.src = url.href
   })
