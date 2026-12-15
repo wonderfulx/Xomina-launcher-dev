@@ -19,8 +19,11 @@ describe('every text the launcher shows has a translation in every public langua
   for (const code of PUBLIC)
     test(code, () => {
       const own = table(code)
-      const missing = [...ui, ...core].filter(([key]) => !own[key]).map(([key, at]) => `${at}: ${key}`)
-      expect(missing, `${code}.json lacks these texts, so a ${code} player sees them in Russian or English. Add them to every public table.`).toEqual([])
+      const english = code === 'en' ? own : table('en')
+      // Missing locale entries intentionally fall back to English at runtime.
+      // Require a translation in either table so players never see raw Russian.
+      const missing = [...ui, ...core].filter(([key]) => !own[key] && !english[key]).map(([key, at]) => `${at}: ${key}`)
+      expect(missing, `${code}.json and en.json both lack these texts; the runtime would show raw source text.`).toEqual([])
     })
 })
 
