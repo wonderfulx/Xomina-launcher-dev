@@ -104,7 +104,8 @@ import { PremiumSwatches, ThemeRow } from '../components/premium/ThemeRow'
 import { leavePremiumLook, markThemeChoice } from '../lib/premiumTheme'
 import { useFestive, useFestiveMusic } from '../lib/festiveStore'
 import { useSnowChoice, useSnowOn } from '../lib/festiveSnow'
-import { accentFromHex, computeAccent, paintAccent, saveAccent, withColorFade } from '../lib/accent'
+import { parseXominaPreset, serializeXominaPreset } from '../lib/xominaPreset'
+import { accentBase, accentFromHex, computeAccent, paintAccent, saveAccent, withColorFade } from '../lib/accent'
 import type { Accent } from '../lib/accent'
 import { canPickBackdrop, pickBackdrop } from '../lib/pickBackdrop'
 import { STILLS } from '../lib/wallpaper'
@@ -167,7 +168,7 @@ function initialCustomHex(): string {
     const s = JSON.parse(localStorage.getItem('m-accent') || 'null')
     if (s && s.id === 'custom') return s.c
   } catch {}
-  return '#5EC64D'
+  return '#E89A52'
 }
 
 function initialAccent(): string {
@@ -520,6 +521,36 @@ export function Settings({ on }: { on: boolean }) {
               ) : null}
             </span>
           </div>
+        </Group>
+        <Group title="Xomina · Пресеты">
+          <Row title="Экспорт цвета">
+            <button type="button" onClick={() => {
+              try {
+                const url = URL.createObjectURL(new Blob([serializeXominaPreset('Xomina', accentBase())], { type: 'application/json' }))
+                const link = document.createElement('a')
+                link.href = url
+                link.download = 'theme.xomina'
+                document.body.appendChild(link)
+                link.click()
+                link.remove()
+                setTimeout(() => URL.revokeObjectURL(url), 1000)
+              } catch { showToast('Не удалось экспортировать пресет', 'error') }
+            }}>Экспорт .xomina</button>
+          </Row>
+          <Row title="Импорт цвета">
+            <input type="file" accept=".xomina" aria-label="Импорт пресета Xomina" onChange={async (e) => {
+              const file = e.currentTarget.files?.[0]
+              e.currentTarget.value = ''
+              if (!file) return
+              try {
+                if (file.size > 4096) throw new Error('Preset too large')
+                const preset = parseXominaPreset(await file.text())
+                withColorFade(() => applyAccent(accentFromHex(preset.accent), true))
+                setCustomHex(preset.accent)
+                setAccent('custom')
+              } catch { showToast('Некорректный пресет Xomina', 'error') }
+            }} />
+          </Row>
         </Group>
         <Group title={t('Тема лаунчера')}>
           <ThemeRow />
