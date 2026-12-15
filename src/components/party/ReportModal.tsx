@@ -1,22 +1,36 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../Icon'
-import { reportPlayer, type ReportAsk, type ReportReason } from '../../state/party'
+import { submitModerationReport } from '../../ipc/commands'
+import { showToast } from '../../state/ui'
+import type { ReportAsk } from '../../state/party'
 import { t, useT } from '../../i18n'
 
-const REASONS: { id: ReportReason; label: string }[] = [
-  { id: 'abuse', get label() { return t('Оскорбления') } },
-  { id: 'inappropriate', get label() { return t('Неприличное') } },
+type ReportCategory =
+  | 'harassment'
+  | 'threats'
+  | 'minor_safety'
+  | 'sexual_exploitation'
+  | 'drugs'
+  | 'terrorism'
+  | 'spam'
+  | 'other'
+
+const REASONS: { id: ReportCategory; label: string }[] = [
+  { id: 'harassment', get label() { return t('Оскорбления и травля') } },
+  { id: 'threats', get label() { return t('Угрозы') } },
+  { id: 'minor_safety', get label() { return t('Безопасность несовершеннолетних') } },
+  { id: 'sexual_exploitation', get label() { return t('Сексуальная эксплуатация') } },
+  { id: 'drugs', get label() { return t('Наркотики') } },
+  { id: 'terrorism', get label() { return t('Терроризм') } },
   { id: 'spam', get label() { return t('Спам') } },
-  { id: 'scam', get label() { return t('Обман') } },
-  { id: 'cheating', get label() { return t('Читы') } },
   { id: 'other', get label() { return t('Другое') } },
 ]
 
-/** A report picks a reason from the list; the server attaches where it happened. */
+/** Sends reports to the moderation queue; the Millida session never enters the webview. */
 export function ReportModal({ ask, close }: { ask: ReportAsk; close: () => void }) {
   const t = useT()
-  const [reason, setReason] = useState<ReportReason | ''>('')
-  const [block, setBlock] = useState(true)
+  const [reason, setReason] = useState<ReportCategory | ''>('')
+  const [details, setDetails] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -26,16 +40,28 @@ export function ReportModal({ ask, close }: { ask: ReportAsk; close: () => void 
   }, [close])
 
   const send = async () => {
-    if (!reason) return
+    if (!reason || busy) return
     setBusy(true)
-    const ok = await reportPlayer(ask.userId, reason, ask.context, { refId: ask.refId, block })
-    setBusy(false)
-    if (ok) close()
+    const context = [
+      `Игрок: ${ask.nick}`,
+      `Контекст: ${ask.context}`,
+      ask.refId ? `Идентификатор события: ${ask.refId}` : '',
+      details.trim(),
+    ].filter(Boolean).join('\n')
+    try {
+      await submitModerationReport(ask.userId, reason, context)
+      showToast(t('Жалоба отправлена'), 'ok')
+      close()
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : t('Жалоба не отправилась'), 'error')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <div className="room-modal-back" onClick={close}>
-      <div className="room-modal party-modal" data-section="party-report" onClick={(e) => e.stopPropagation()}>
+      <div className="room-modal party-modal" data-section="party-report" role="dialog" aria-modal="true" aria-label={t('Жалоба на {nick}', { nick: ask.nick })} onClick={(e) => e.stopPropagation()}>
         <div className="room-modal-head">
           <span className="room-ava">
             <Icon id="i-flag" />
@@ -47,22 +73,32 @@ export function ReportModal({ ask, close }: { ask: ReportAsk; close: () => void 
         </div>
         <div className="party-chips">
           {REASONS.map((r) => (
-            <button key={r.id} className={'party-tag pick' + (reason === r.id ? ' on' : '')} onClick={() => setReason(r.id)}>
+            <button
+              key={r.id}
+              type="button"
+              className={'party-tag pick' + (reason === r.id ? ' on' : '')}
+              aria-pressed={reason === r.id}
+              onClick={() => setReason(r.id)}
+            >
               {r.label}
             </button>
           ))}
         </div>
-        <button className={'party-tag pick' + (block ? ' on' : '')} aria-pressed={block} onClick={() => setBlock(!block)}>
-          <Icon id={block ? 'i-check' : 'i-ban'} />
-          {t('Заблокировать')}
-        </button>
+        <textarea
+          className="party-report-details"
+          aria-label={t('Подробности жалобы')}
+          placeholder={t('Опишите, что произошло (необязательно)')}
+          maxLength={1500}
+          value={details}
+          onChange={(e) => setDetails(e.target.value)}
+        />
         <div className="room-modal-acts">
           <button className="btn sm ghost" onClick={close}>
             {t('Отмена')}
           </button>
           <button className="btn sm primary" disabled={!reason || busy} onClick={() => void send()}>
             <Icon id="i-send" />
-            {t('Отправить')}
+            {busy ? t('Отправляем…') : t('Отправить')}
           </button>
         </div>
       </div>

@@ -66,6 +66,7 @@ export const pendingUpdate = () => pending
 
 /** Только для тестов: состояние модуля между прогонами. */
 export function __resetUpdaterForTests() {
+  updatesAllowedForTests = null
   pending = null
   current = null
   downloading = null
@@ -181,7 +182,14 @@ function afterQuiet(run: () => void) {
 }
 
 // Xomina has no independently signed release channel yet.
-const updatesAllowed = () => false
+// No signed release channel is published yet. Tests may inject an enabled policy to
+// exercise the update machinery without weakening the production default.
+let updatesAllowedForTests: boolean | null = null
+const updatesAllowed = () => updatesAllowedForTests ?? false
+
+export function __setUpdatesAllowedForTests(value: boolean | null) {
+  updatesAllowedForTests = value
+}
 
 /// Flatpak updates itself and mounts /app read-only, so the fallback channel cannot install there.
 let managedOutside: boolean | null = null

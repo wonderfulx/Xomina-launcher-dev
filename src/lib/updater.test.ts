@@ -92,8 +92,17 @@ const { useUpdate } = await import('../state/update')
 const settle = () => new Promise((r) => realTimeout(r, 30))
 
 describe('обновление лаунчера лежит на диске у ядра', () => {
+  test('production policy keeps unsigned updates disabled', async () => {
+    U.__setUpdatesAllowedForTests(null)
+    const result = await U.checkForUpdate(true)
+    expect(result).toBeNull()
+    expect(calls.pluginCheck).toBe(0)
+    expect(calls.stage).toBe(0)
+  })
+
   beforeEach(() => {
     U.__resetUpdaterForTests()
+    U.__setUpdatesAllowedForTests(true)
     useUpdate.setState({ version: null, staged: false, busy: false, manual: false, failed: false, bootPhase: 'idle', bootPct: 0 })
     staged = null
     stageFails = false

@@ -286,6 +286,23 @@
   .party-tag.pick:hover:not(.on):not(:disabled) { color: var(--m-fg); }
 }
 .party-tag.pick:active { transform: scale(0.96); }
+
+.party-report-details {
+  width: 100%;
+  min-height: 88px;
+  max-height: 220px;
+  padding: 10px 12px;
+  resize: vertical;
+  font: 500 13px/1.45 var(--m-font);
+  color: var(--m-fg);
+  background: var(--m-inset);
+  border: 0;
+  outline: 1px solid var(--m-border);
+  --px-n: 4px; clip-path: var(--px-4);
+}
+.party-report-details::placeholder { color: var(--m-fg-muted); opacity: 1; }
+.party-modal[data-section="party-report"] { width: min(520px, calc(100vw - 32px)); }
+
 .party-ver { width: 96px; }
 
 .party-card {
