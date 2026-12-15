@@ -148,8 +148,6 @@ jobs:
     # on a self-hosted runner; GitHub-hosted minutes are billed for private repos.
     # Forks do not match this condition, so the workflow runs there as usual.
     if: github.repository != 'millida/millida-launcher'
-    # Never blocks a merge: advisories in transitive dependencies arrive on their own.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
@@ -180,6 +178,10 @@ jobs:
         with:
           tool: cargo-audit
 
-      - name: Cargo audit
+      - name: Audit launcher dependencies
         working-directory: src-tauri
+        run: cargo audit
+
+      - name: Audit installer dependencies
+        working-directory: installer
         run: cargo audit
