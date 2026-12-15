@@ -1,5 +1,5 @@
 [package]
-name = "millida-setup"
+name = "xom-setup"
 version = "1.0.0"
 description = "Установщик Xom Launcher"
 edition = "2021"
