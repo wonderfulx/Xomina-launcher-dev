@@ -1489,13 +1489,13 @@ mod tests {
     }
 
     #[test]
-    fn the_windows_installer_may_put_a_stable_over_a_newer_beta() {
+    fn the_windows_installer_rejects_automatic_downgrades() {
         let conf: serde_json::Value =
             serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tauri.conf.json"))).expect("tauri.conf.json must stay valid JSON");
         assert_eq!(
             conf["bundle"]["windows"]["allowDowngrades"],
-            serde_json::Value::Bool(true),
-            "with allowDowngrades off NSIS refuses an older version in /P and /UPDATE mode, so a tester could never return to the stable"
+            serde_json::Value::Bool(false),
+            "NSIS must not accept an older installer automatically; stable rollback needs a separate signed and explicitly authorized path"
         );
     }
 
