@@ -38,7 +38,8 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-extended
-          build-mode: autobuild
+          # Rust and GitHub Actions require "none"; JS/TS can use autobuild.
+          build-mode: ${{ matrix.language == 'javascript-typescript' && 'autobuild' || 'none' }}
 
       - name: Analyze
         uses: github/codeql-action/analyze@v4
