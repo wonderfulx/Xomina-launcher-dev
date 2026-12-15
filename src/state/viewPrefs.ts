@@ -42,11 +42,11 @@ export function waveFrontMs(ms: number): number {
 }
 
 export type PerfMode = 'auto' | 'low' | 'high'
-export type ParticleMode = 'magic' | 'snow' | 'embers' | 'stars' | 'off'
+export type ParticleMode = 'magic' | 'snow' | 'embers' | 'stars' | 'fireflies' | 'rain' | 'off'
 
 export function particleMode(): ParticleMode {
   const value = readPref('m-particle-mode', 'magic')
-  return value === 'snow' || value === 'embers' || value === 'stars' || value === 'off' ? value : 'magic'
+  return value === 'snow' || value === 'embers' || value === 'stars' || value === 'fireflies' || value === 'rain' || value === 'off' ? value : 'magic'
 }
 
 export function perfMode(): PerfMode {
