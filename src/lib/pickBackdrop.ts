@@ -5,8 +5,15 @@ import { t } from '../i18n'
 
 const PREVIEW_SIDE = 1920
 
+const isFullHd = (width: number, height: number) =>
+  (width >= 1920 && height >= 1080) || (width >= 1080 && height >= 1920)
+
 async function shrunk(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file)
+  if (!isFullHd(bitmap.width, bitmap.height)) {
+    bitmap.close()
+    throw new Error(t('Обои должны быть не меньше 1920×1080'))
+  }
   const scale = Math.min(1, PREVIEW_SIDE / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bitmap.width * scale)
@@ -45,29 +52,44 @@ export function pickBackdrop(): Promise<CustomWp | null> {
 }
 
 
-/** Accept only public HTTPS image URLs. Loading the image before saving catches broken links;
- * the URL is rendered directly so the launcher does not proxy or silently download remote media. */
+/** Accept HTTPS image or video URLs and enforce Full HD before adding them to the gallery. */
 export async function pickBackdropUrl(raw: string): Promise<CustomWp> {
   const value = raw.trim()
-  if (!value || value.length > 2048) throw new Error('Invalid image URL')
+  if (!value || value.length > 2048) throw new Error('Invalid media URL')
   const url = new URL(value)
-  if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Use a public HTTPS image URL')
+  if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Use a public HTTPS media URL')
   const host = url.hostname.toLowerCase()
-  // Reject IP literals entirely: this avoids localhost, RFC1918, link-local and IPv6
-  // edge cases without relying on incomplete string checks for every private range.
   if (
     host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') ||
-    host.startsWith('[') || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)
+    host.startsWith('[') || /^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host)
   ) throw new Error('Use a public hostname, not a local or IP address')
-  await new Promise<void>((resolve, reject) => {
-    const image = new Image()
-    image.onload = () => {
-      const pixels = image.naturalWidth * image.naturalHeight
-      if (image.naturalWidth > 0 && image.naturalHeight > 0 && image.naturalWidth <= 8192 && image.naturalHeight <= 8192 && pixels <= 32_000_000) resolve()
-      else reject(new Error('Image dimensions are too large or invalid'))
-    }
-    image.onerror = () => reject(new Error('Image URL could not be loaded'))
-    image.src = url.href
+
+  const name = decodeURIComponent(url.pathname.split('/').pop() || url.hostname).slice(0, 80)
+  const image = await new Promise<{ width: number; height: number } | null>((resolve) => {
+    const probe = new Image()
+    probe.onload = () => resolve({ width: probe.naturalWidth, height: probe.naturalHeight })
+    probe.onerror = () => resolve(null)
+    probe.src = url.href
   })
-  return { kind: 'url', path: url.href, name: decodeURIComponent(url.pathname.split('/').pop() || url.hostname).slice(0, 80) }
+  if (image) {
+    if (!isFullHd(image.width, image.height)) throw new Error(t('Обои должны быть не меньше 1920×1080'))
+    return { kind: 'url', path: url.href, name }
+  }
+
+  const video = await new Promise<{ width: number; height: number } | null>((resolve) => {
+    const probe = document.createElement('video')
+    const finish = (result: { width: number; height: number } | null) => {
+      probe.removeAttribute('src')
+      probe.load()
+      resolve(result)
+    }
+    probe.preload = 'metadata'
+    probe.muted = true
+    probe.onloadedmetadata = () => finish({ width: probe.videoWidth, height: probe.videoHeight })
+    probe.onerror = () => finish(null)
+    probe.src = url.href
+  })
+  if (!video) throw new Error(t('Ссылка не ведёт на изображение или видео'))
+  if (!isFullHd(video.width, video.height)) throw new Error(t('Видео должно быть не меньше 1920×1080'))
+  return { kind: 'video-url', path: url.href, name }
 }
