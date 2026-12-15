@@ -446,7 +446,7 @@ export function Settings({ on }: { on: boolean }) {
   }
 
   const wp = useWallpaper()
-  const ownPictures = wp.gallery.filter((c) => c.kind !== 'video')
+  const ownBackdrops = wp.gallery
 
   const uploadBackdrop = () => {
     if (!canPickBackdrop()) {
@@ -456,10 +456,6 @@ export function Settings({ on }: { on: boolean }) {
     void pickBackdrop()
       .then((picked) => {
         if (!picked) return
-        if (picked.kind === 'video') {
-          showToast(t('Фоном ставится картинка: PNG, JPG или WebP'), 'error')
-          return
-        }
         wp.addCustom(picked)
       })
       .catch((e) => {
@@ -582,7 +578,7 @@ export function Settings({ on }: { on: boolean }) {
                 <span>{v.name}</span>
               </button>
             ))}
-            {ownPictures.map((c) => (
+            {ownBackdrops.map((c) => (
               <div
                 key={c.path}
                 role="button"
@@ -596,19 +592,27 @@ export function Settings({ on }: { on: boolean }) {
                   if (e.key === 'Enter' || e.key === ' ') wp.setCustom(c)
                 }}
               >
-                <img src={convertFileSrc(c.path)} alt="" />
+                {c.kind === 'video' ? (
+                  <span className="s2-wp-ph" aria-hidden="true">
+                    <Icon id="i-play" />
+                  </span>
+                ) : (
+                  <img src={convertFileSrc(c.path)} alt="" />
+                )}
                 <span>{c.name || t('Свой фон')}</span>
-                <button
-                  className="s2-wp-del s2-wp-pub"
-                  aria-label={t('Опубликовать в библиотеку')}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    if (onlyApp(t('Публикация фона'))) return
-                    openWallpaperLibrary('mine', c)
-                  }}
-                >
-                  <Icon id="i-send" />
-                </button>
+                {c.kind !== 'video' ? (
+                  <button
+                    className="s2-wp-del s2-wp-pub"
+                    aria-label={t('Опубликовать в библиотеку')}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (onlyApp(t('Публикация фона'))) return
+                      openWallpaperLibrary('mine', c)
+                    }}
+                  >
+                    <Icon id="i-send" />
+                  </button>
+                ) : null}
                 <button
                   className="s2-wp-del"
                   aria-label={t('Удалить фон')}
