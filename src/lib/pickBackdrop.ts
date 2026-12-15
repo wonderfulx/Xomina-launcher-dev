@@ -1,4 +1,4 @@
-import { pickWallpaper } from '../ipc/commands'
+import { downloadWallpaperUrl, pickWallpaper } from '../ipc/commands'
 import { hasTauri } from '../ipc/tauri'
 import type { CustomWp } from '../state/wallpaper'
 import { t } from '../i18n'
@@ -73,7 +73,7 @@ export async function pickBackdropUrl(raw: string): Promise<CustomWp> {
   })
   if (image) {
     if (!isFullHd(image.width, image.height)) throw new Error(t('Обои должны быть не меньше 1920×1080'))
-    return { kind: 'url', path: url.href, name }
+    return downloadWallpaperUrl(url.href, 'image')
   }
 
   const video = await new Promise<{ width: number; height: number } | null>((resolve) => {
@@ -91,5 +91,5 @@ export async function pickBackdropUrl(raw: string): Promise<CustomWp> {
   })
   if (!video) throw new Error(t('Ссылка не ведёт на изображение или видео'))
   if (!isFullHd(video.width, video.height)) throw new Error(t('Видео должно быть не меньше 1920×1080'))
-  return { kind: 'video-url', path: url.href, name }
+  return downloadWallpaperUrl(url.href, 'video')
 }
