@@ -9,7 +9,7 @@ import { randomIcon } from '../../lib/buildIcon'
 import { trackFailure } from '../../lib/telemetry'
 import { useProfiles } from '../../state/profiles'
 import { openBuildSettings } from '../../state/instance'
-import { showToast } from '../../state/ui'
+import { openModal, showToast } from '../../state/ui'
 import { tx, useT } from '../../i18n'
 import {
   PRESET_CARDS,
@@ -147,6 +147,13 @@ export function VersionsView() {
             </button>
           )
         })}
+      </div>
+
+      <div className="vz-all-versions">
+        <button type="button" className="btn md secondary" onClick={() => openModal('nbModal')}>
+          <Icon id="i-list" />
+          {t('Все версии и загрузчики')}
+        </button>
       </div>
 
       <div className="vz-bar card">
