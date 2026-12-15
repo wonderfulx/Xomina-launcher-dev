@@ -33,7 +33,7 @@ export interface UpdateInfo {
   install: () => Promise<void>
 }
 
-export const DOWNLOAD_PAGE = 'https://millida.net/launcher'
+export const DOWNLOAD_PAGE = 'https://github.com/wonderfulx/Xomina-launcher-dev/releases'
 
 const FAILED_KEY = 'm-upd-failed'
 /// The version whose patch update did not install: the full installer is taken for it from then on, in every session.
@@ -180,7 +180,8 @@ function afterQuiet(run: () => void) {
   setTimeout(attempt, QUIET_FIRST_MS)
 }
 
-const updatesAllowed = () => hasTauri() && !import.meta.env.DEV
+// Xomina has no independently signed release channel yet.
+const updatesAllowed = () => false
 
 /// Flatpak updates itself and mounts /app read-only, so the fallback channel cannot install there.
 let managedOutside: boolean | null = null
