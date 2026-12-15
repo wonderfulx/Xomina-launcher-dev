@@ -67,7 +67,7 @@ export function ColorPicker({
   onChange: (hex: string) => void
   onClose: () => void
 }) {
-  const init = parseHex(value) || { h: 130, s: 0.62, v: 0.78 }
+  const init = parseHex(value) || parseHex('#E89A52')!
   const [h, setH] = useState(init.h)
   const [s, setS] = useState(init.s)
   const [v, setV] = useState(init.v)
@@ -108,7 +108,7 @@ export function ColorPicker({
   }
   const onHue = (e: React.PointerEvent) => {
     const r = hueRef.current!.getBoundingClientRect()
-    setH(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 360)
+    setH(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 359.999)
   }
 
   const applyHexText = (t: string) => {
@@ -161,6 +161,7 @@ export function ColorPicker({
             maxLength={6}
             onChange={(e) => applyHexText('#' + e.target.value.replace(/[^0-9a-fA-F]/g, ''))}
             spellCheck={false}
+            aria-label="HEX color"
           />
         </div>
       </div>
