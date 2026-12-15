@@ -107,7 +107,7 @@ import { useSnowChoice, useSnowOn } from '../lib/festiveSnow'
 import { parseXominaPreset, serializeXominaPreset } from '../lib/xominaPreset'
 import { accentBase, accentFromHex, computeAccent, paintAccent, saveAccent, withColorFade } from '../lib/accent'
 import type { Accent } from '../lib/accent'
-import { canPickBackdrop, pickBackdrop } from '../lib/pickBackdrop'
+import { canPickBackdrop, pickBackdrop, pickBackdropUrl } from '../lib/pickBackdrop'
 import { STILLS, VIDEOS } from '../lib/wallpaper'
 import { useWallpaper } from '../state/wallpaper'
 import { openWallpaperLibrary } from '../components/wallpaperLibStore'
@@ -460,6 +460,18 @@ export function Settings({ on }: { on: boolean }) {
 
   const wp = useWallpaper()
   const ownBackdrops = wp.gallery
+  const [backdropUrl, setBackdropUrl] = useState('')
+
+  const addBackdropUrl = async () => {
+    try {
+      const picked = await pickBackdropUrl(backdropUrl)
+      wp.addCustom(picked)
+      setBackdropUrl('')
+    } catch (e) {
+      console.warn('[settings] wallpaper URL', e)
+      showToast(t('Не удалось открыть изображение по ссылке'), 'error')
+    }
+  }
 
   const uploadBackdrop = () => {
     if (!canPickBackdrop()) {
@@ -677,6 +689,21 @@ export function Settings({ on }: { on: boolean }) {
               </span>
               <span>{t('Свой фон')}</span>
             </button>
+            <div className="s2-wp-url">
+              <input
+                type="url"
+                inputMode="url"
+                autoComplete="url"
+                maxLength={2048}
+                aria-label={t('Ссылка на изображение')}
+                placeholder="https://example.com/wallpaper.jpg"
+                value={backdropUrl}
+                onChange={(e) => setBackdropUrl(e.currentTarget.value)}
+              />
+              <button type="button" disabled={!backdropUrl.trim()} onClick={() => void addBackdropUrl()}>
+                <Icon id="i-link" /> {t('Добавить по ссылке')}
+              </button>
+            </div>
           </div>
         </Group>
       </Block>
