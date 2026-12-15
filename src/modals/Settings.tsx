@@ -460,7 +460,7 @@ export function Settings({ on }: { on: boolean }) {
       })
       .catch((e) => {
         console.error('[settings] backdrop', e)
-        showToast(t('Фон не загрузился — попробуй другую картинку'), 'error')
+        showToast(t('Фон не загрузился — попробуй другой файл'), 'error')
       })
   }
 
