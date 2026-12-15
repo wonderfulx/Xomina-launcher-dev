@@ -108,7 +108,7 @@ import { parseXominaPreset, serializeXominaPreset } from '../lib/xominaPreset'
 import { accentBase, accentFromHex, computeAccent, paintAccent, saveAccent, withColorFade } from '../lib/accent'
 import type { Accent } from '../lib/accent'
 import { canPickBackdrop, pickBackdrop } from '../lib/pickBackdrop'
-import { STILLS } from '../lib/wallpaper'
+import { STILLS, VIDEOS } from '../lib/wallpaper'
 import { useWallpaper } from '../state/wallpaper'
 import { openWallpaperLibrary } from '../components/wallpaperLibStore'
 import { TAB_MS_DEFAULT, useViewPrefs } from '../state/viewPrefs'
@@ -584,7 +584,7 @@ export function Settings({ on }: { on: boolean }) {
         </Group>
       </Block>
 
-      <Block keys="фон лобби обои картинка фото свой фон загрузить сцена галерея">
+      <Block keys="фон лобби обои видео ролик картинка фото свой фон загрузить сцена галерея">
         <Group title={t('Фон')}>
           <div className="s2-wp">
             <button
@@ -595,6 +595,17 @@ export function Settings({ on }: { on: boolean }) {
               <i className="s2-wp-pixels" aria-hidden="true" />
               <span>{t('Сцена')}</span>
             </button>
+            {VIDEOS.map((v) => (
+              <button
+                key={v.id}
+                aria-label={v.name}
+                className={'s2-wp-tile' + (wp.wpCur === v.id ? ' on' : '')}
+                onClick={() => wp.pick(v.id, v.name)}
+              >
+                <img src={v.poster} alt="" />
+                <span>{v.name}</span>
+              </button>
+            ))}
             {STILLS.map((v) => (
               <button
                 key={v.id}
