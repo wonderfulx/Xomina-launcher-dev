@@ -652,7 +652,7 @@ export function Settings({ on }: { on: boolean }) {
                   <img src={c.kind === 'url' ? c.path : convertFileSrc(c.path)} alt="" />
                 )}
                 <span>{c.name || t('Свой фон')}</span>
-                {c.kind !== 'video' ? (
+                {c.kind === 'image' ? (
                   <button
                     className="s2-wp-del s2-wp-pub"
                     aria-label={t('Опубликовать в библиотеку')}
