@@ -178,6 +178,9 @@ fn channel_order(configured: &[String], beta: bool) -> Vec<String> {
     out
 }
 
+// No upstream installer may be fetched or executed before Xomina has its own signing key.
+fn xomina_updates_enabled() -> bool { false }
+
 fn endpoints(app: &AppHandle) -> Vec<String> {
     channel_order(&configured_endpoints(app), beta_channel())
 }
@@ -271,6 +274,7 @@ pub async fn fallback_latest(app: &AppHandle) -> Result<Option<FallbackUpdate>, 
 }
 
 async fn fetch_manifest(app: &AppHandle, require_newer: bool) -> Result<Option<FallbackUpdate>, String> {
+    if !xomina_updates_enabled() { return Ok(None); }
     let keys = platform_keys()?;
     let current = app.package_info().version.to_string();
     let found = channel_manifest(endpoints(app), &keys).await?;
@@ -661,6 +665,7 @@ fn staging_turn() -> &'static tokio::sync::Mutex<()> {
 /// Downloads ahead of time and stores the signature next to the artifact so the
 /// launch step can re-verify it without network access.
 pub async fn fallback_stage(app: &AppHandle, upd: &FallbackUpdate) -> Result<PathBuf, String> {
+    if !xomina_updates_enabled() { return Err("Xomina update channel is not configured".into()); }
     let _turn = staging_turn().lock().await;
     stage_full(app, upd).await
 }
@@ -668,6 +673,7 @@ pub async fn fallback_stage(app: &AppHandle, upd: &FallbackUpdate) -> Result<Pat
 /// Same, but a patch from the installed exe is tried first when the release has one and this build can take it. Any
 /// failure of the patch road is a reason to download the installer, never to stop.
 pub async fn fallback_stage_prefer_delta(app: &AppHandle, upd: &FallbackUpdate) -> Result<PathBuf, String> {
+    if !xomina_updates_enabled() { return Err("Xomina update channel is not configured".into()); }
     let _turn = staging_turn().lock().await;
     match stage_delta(app, upd).await {
         Ok(Some(path)) => Ok(path),
@@ -804,6 +810,7 @@ pub fn fallback_run(app: &AppHandle, path: &str, restart: bool) -> Result<Fallba
 /// Same, with the choice of what starts afterwards. A patch that could not be put in place is remembered by the core
 /// itself: the next stage takes the full installer, whoever asked (the window, the tray, the start of the launcher).
 pub fn fallback_run_as(app: &AppHandle, path: &str, restart: Restart) -> Result<FallbackInstall, String> {
+    if !xomina_updates_enabled() { return Err("Xomina update channel is not configured".into()); }
     refuse_inside_flatpak()?;
     let file = std::path::Path::new(path)
         .canonicalize()
@@ -833,6 +840,7 @@ pub async fn fallback_stage_latest(app: &AppHandle, skip_delta: bool) -> Result<
 }
 
 pub async fn stable_return_stage(app: &AppHandle) -> Result<Option<FallbackInstall>, String> {
+    if !xomina_updates_enabled() { return Ok(None); }
     refuse_inside_flatpak()?;
     let current = app.package_info().version.to_string();
     if !is_beta_version(&current) {
