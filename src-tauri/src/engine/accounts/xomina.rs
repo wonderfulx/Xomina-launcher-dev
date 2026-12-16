@@ -97,6 +97,7 @@ fn clear_tokens() -> Result<(), String> {
 }
 
 pub async fn xomina_register(username: String, password: String) -> Result<Value, String> {
+    let _guard = me_lock().lock().await;
     let username = username.trim().to_ascii_lowercase();
     if !valid_username(&username) || !valid_password(&password) {
         return Err("имя: 3–24 символа (a-z, 0-9, _); пароль: 12–72 байта".into());
@@ -111,6 +112,7 @@ pub async fn xomina_register(username: String, password: String) -> Result<Value
 }
 
 pub async fn xomina_login(username: String, password: String) -> Result<Value, String> {
+    let _guard = me_lock().lock().await;
     let username = username.trim().to_ascii_lowercase();
     if !valid_username(&username) || !valid_password(&password) {
         return Err("проверьте имя пользователя и пароль".into());
@@ -159,6 +161,7 @@ pub async fn xomina_recover(
     recovery_code: String,
     new_password: String,
 ) -> Result<Value, String> {
+    let _guard = me_lock().lock().await;
     let username = username.trim().to_ascii_lowercase();
     let recovery_code = recovery_code.trim().to_ascii_lowercase();
     if !valid_username(&username) || !valid_password(&new_password)
