@@ -64,7 +64,7 @@ fn valid_username(value: &str) -> bool {
 }
 
 fn valid_password(value: &str) -> bool {
-    (12..=72).contains(&value.as_bytes().len())
+    (12..=72).contains(&value.len())
 }
 
 fn save_tokens(value: &Value) -> Result<(), String> {
