@@ -136,7 +136,10 @@ fn refresh_lock() -> &'static tokio::sync::Mutex<()> {
 
 async fn refresh_tokens() -> Result<Value, String> {
     let _guard = refresh_lock().lock().await;
-    let refresh = crate::secrets::get(REFRESH_KEY)
+    let refresh = crate::secrets::get_many(&[REFRESH_KEY])?
+        .into_iter()
+        .next()
+        .flatten()
         .filter(|value| value.len() == 64)
         .ok_or_else(|| "unauthorized".to_string())?;
     let value = match request("refresh", json!({ "refresh_token": refresh }), None).await {
@@ -181,7 +184,10 @@ pub async fn xomina_refresh() -> Result<Value, String> {
 
 pub async fn xomina_me() -> Result<Value, String> {
     let _guard = me_lock().lock().await;
-    let access = crate::secrets::get(ACCESS_KEY);
+    let access = crate::secrets::get_many(&[ACCESS_KEY])?
+        .into_iter()
+        .next()
+        .flatten();
     if let Some(token) = access.filter(|value| value.len() == 64) {
         match request("me", json!({}), Some(&token)).await {
             Ok(value) => return Ok(public_result(value)),
@@ -191,7 +197,10 @@ pub async fn xomina_me() -> Result<Value, String> {
     }
 
     refresh_tokens().await?;
-    let token = crate::secrets::get(ACCESS_KEY)
+    let token = crate::secrets::get_many(&[ACCESS_KEY])?
+        .into_iter()
+        .next()
+        .flatten()
         .filter(|value| value.len() == 64)
         .ok_or_else(|| "unauthorized".to_string())?;
     let value = request("me", json!({}), Some(&token)).await
@@ -217,7 +226,10 @@ pub async fn xomina_session_status() -> Result<bool, String> {
 pub async fn xomina_logout() -> Result<(), String> {
     let _me_guard = me_lock().lock().await;
     let _refresh_guard = refresh_lock().lock().await;
-    let refresh = crate::secrets::get(REFRESH_KEY);
+    let refresh = crate::secrets::get_many(&[REFRESH_KEY])?
+        .into_iter()
+        .next()
+        .flatten();
     let local = clear_tokens();
     if let Some(token) = refresh {
         // Local sign-out must still complete during an outage; the server-side access token
