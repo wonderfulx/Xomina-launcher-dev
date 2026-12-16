@@ -664,6 +664,7 @@ pub fn run() {
             commands::accounts::xomina_recover,
             commands::accounts::xomina_refresh,
             commands::accounts::xomina_me,
+            commands::accounts::xomina_session_present,
             commands::accounts::xomina_session_status,
             commands::accounts::xomina_logout,
             commands::accounts::ms_device_start,
