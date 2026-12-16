@@ -224,7 +224,7 @@ export function Login({ on }: { on: boolean }) {
               </>
             ) : (
               <>
-                <h1>{mode === 'login' ? t('Вход в Xomina') : t('Создать аккаунт Xomina')}</h1>
+                <h1>{mode === 'login' ? t('Вход в Xomina') : mode === 'register' ? t('Создать аккаунт Xomina') : t('Восстановление аккаунта Xomina')}</h1>
                 <p className="sub">
                   {why === 'hosting'
                     ? t('Свой сервер')
@@ -270,6 +270,7 @@ export function Login({ on }: { on: boolean }) {
                         aria-label={t('Код восстановления')}
                         autoComplete="off"
                         maxLength={48}
+                        pattern="[0-9a-fA-F]{48}"
                         placeholder={t('Код восстановления')}
                         value={recoveryInput}
                         onChange={(event) => setRecoveryInput(event.target.value)}
@@ -302,7 +303,7 @@ export function Login({ on }: { on: boolean }) {
                       ? t('Подождите…')
                       : mode === 'login'
                         ? t('Войти')
-                        : t('Создать аккаунт')}
+                        : mode === 'register' ? t('Создать аккаунт') : t('Сменить пароль')}
                   </button>
                 </form>
                 {why ? (
