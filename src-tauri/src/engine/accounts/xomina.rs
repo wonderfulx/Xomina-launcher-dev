@@ -124,6 +124,11 @@ pub async fn xomina_login(username: String, password: String) -> Result<Value, S
     Ok(public_result(value))
 }
 
+fn me_lock() -> &'static tokio::sync::Mutex<()> {
+    static LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| tokio::sync::Mutex::new(()))
+}
+
 fn refresh_lock() -> &'static tokio::sync::Mutex<()> {
     static LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
     LOCK.get_or_init(|| tokio::sync::Mutex::new(()))
@@ -169,10 +174,12 @@ pub async fn xomina_recover(
 }
 
 pub async fn xomina_refresh() -> Result<Value, String> {
+    let _guard = me_lock().lock().await;
     refresh_tokens().await
 }
 
 pub async fn xomina_me() -> Result<Value, String> {
+    let _guard = me_lock().lock().await;
     let access = crate::secrets::get(ACCESS_KEY);
     if let Some(token) = access.filter(|value| value.len() == 64) {
         match request("me", json!({}), Some(&token)).await {
@@ -207,7 +214,8 @@ pub async fn xomina_session_status() -> Result<bool, String> {
 }
 
 pub async fn xomina_logout() -> Result<(), String> {
-    let _guard = refresh_lock().lock().await;
+    let _me_guard = me_lock().lock().await;
+    let _refresh_guard = refresh_lock().lock().await;
     let refresh = crate::secrets::get(REFRESH_KEY);
     let local = clear_tokens();
     if let Some(token) = refresh {
