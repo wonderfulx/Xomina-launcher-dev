@@ -55,3 +55,24 @@
   .lg2 .lg2-wrap { grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); padding: 24px 32px 0; }
   .lg2 .lg2-art { height: 80%; margin-right: -32px; }
 }
+
+
+/* Xomina-native sign-in mark (no external brand assets required). */
+.lg2 .login-logo span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--m-accent, #E89A52);
+  color: #20170f;
+  font: 900 34px/1 var(--m-font);
+  box-shadow: 0 8px 28px rgba(232, 154, 82, .22);
+}
+.lg2 .xomina-mark {
+  color: rgba(232, 154, 82, .12);
+  font: 900 clamp(180px, 26vw, 360px)/.85 var(--m-font);
+  letter-spacing: -.09em;
+  user-select: none;
+  transform: translateX(-.04em);
+}
