@@ -583,9 +583,6 @@ export function App() {
         showLogin(noAccountReason(false))
         if (acc) showToast(t('Войди в аккаунт Xomina — это нужно один раз'), 'error')
         void checkOfflineEntry()
-      } else if (acc && gameStepPending() && !hasGameAccount()) {
-        useUi.getState().setLogged(false)
-        useFirstRun.setState({ open: true })
       } else if (xomina) {
         enterXominaApp(entered)
         entered = true
