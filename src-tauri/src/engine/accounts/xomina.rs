@@ -1,5 +1,6 @@
 // Xomina account authentication. Secrets stay in the native OS vault; the webview receives account facts only.
 use serde_json::{json, Value};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 const AUTH_ENDPOINT: &str = "https://icyeudgyojugijrqwkpd.supabase.co/functions/v1/xomina-auth";
@@ -123,7 +124,13 @@ pub async fn xomina_login(username: String, password: String) -> Result<Value, S
     Ok(public_result(value))
 }
 
+fn refresh_lock() -> &'static tokio::sync::Mutex<()> {
+    static LOCK: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| tokio::sync::Mutex::new(()))
+}
+
 async fn refresh_tokens() -> Result<Value, String> {
+    let _guard = refresh_lock().lock().await;
     let refresh = crate::secrets::get(REFRESH_KEY)
         .filter(|value| value.len() == 64)
         .ok_or_else(|| "unauthorized".to_string())?;
@@ -200,6 +207,7 @@ pub async fn xomina_session_status() -> Result<bool, String> {
 }
 
 pub async fn xomina_logout() -> Result<(), String> {
+    let _guard = refresh_lock().lock().await;
     let refresh = crate::secrets::get(REFRESH_KEY);
     let local = clear_tokens();
     if let Some(token) = refresh {
