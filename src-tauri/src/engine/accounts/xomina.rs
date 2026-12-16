@@ -139,6 +139,28 @@ async fn refresh_tokens() -> Result<Value, String> {
     Ok(public_result(value))
 }
 
+pub async fn xomina_recover(
+    username: String,
+    recovery_code: String,
+    new_password: String,
+) -> Result<Value, String> {
+    let username = username.trim().to_ascii_lowercase();
+    if !valid_username(&username) || !valid_password(&new_password)
+        || recovery_code.len() != 48
+        || !recovery_code.bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return Err("проверьте имя, код восстановления и новый пароль".into());
+    }
+    let value = request("recover", json!({
+        "username": username,
+        "recovery_code": recovery_code,
+        "new_password": new_password,
+        "client_label": "Xomina Launcher"
+    }), None).await?;
+    save_tokens(&value)?;
+    Ok(public_result(value))
+}
+
 pub async fn xomina_refresh() -> Result<Value, String> {
     refresh_tokens().await
 }
