@@ -137,6 +137,10 @@ export function showLogin(reason: LoginReason = 'button') {
 /** Выйти по просьбе игрока: токены в ядре и аккаунт Millida/TG из списка. Игровые аккаунты остаются. */
 export function signOut() {
   forgetSessionView()
+  const accounts = useAccounts.getState()
+  accounts.list
+    .filter((account) => account.kind === 'millida' || account.kind === 'tg')
+    .forEach((account) => accounts.remove(account.id))
   if (hasTauri()) {
     void xominaLogout()
       .then(() => refreshSessionState())
