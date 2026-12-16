@@ -169,8 +169,8 @@ export function Login({ on }: { on: boolean }) {
       if (message.includes('username_taken')) setError(t('Это имя пользователя уже занято'))
       else if (message.includes('invalid_credentials')) setError(t('Неверное имя пользователя или пароль'))
       else if (message.includes('invalid_recovery')) setError(t('Неверный код восстановления'))
-      else if (message.includes('rate_limited')) setError(t('Слишком много попыток. Подождите 15 минут.'))
-      else if (message.includes('service_unavailable') || message.includes('не удалось связаться')) setError(t('Сервис временно недоступен. Попробуйте позже.'))
+      else if (message.includes('rate_limited')) setError(t(mode === 'register' ? 'Слишком много регистраций. Попробуйте через час.' : 'Слишком много попыток. Подождите 15 минут.'))
+      else if (message.includes('service_unavailable') || message.includes('registration_failed') || message.includes('login_failed') || message.includes('не удалось связаться')) setError(t('Сервис временно недоступен. Попробуйте позже.'))
       else setError(message.replace(/^Error:\s*/, ''))
     } finally {
       setBusy(false)
