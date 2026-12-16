@@ -144,6 +144,11 @@ export function Login({ on }: { on: boolean }) {
     if (busy || recoveryCode) return
     setError('')
     const normalized = username.trim().toLowerCase()
+    const passwordBytes = new TextEncoder().encode(password).byteLength
+    if (passwordBytes < 12 || passwordBytes > 72) {
+      setError(t('Пароль должен содержать от 12 до 72 байт UTF-8.'))
+      return
+    }
     if ((mode === 'register' || mode === 'recover') && password !== confirmPassword) {
       setError(t('Пароли не совпадают'))
       return
@@ -152,12 +157,12 @@ export function Login({ on }: { on: boolean }) {
     try {
       if (mode === 'register') {
         const result = await xominaRegister(normalized, password)
-        if (!result.recovery_code) throw new Error('Сервер не выдал код восстановления')
+        if (!result.recovery_code) throw new Error(t('Сервер не выдал код восстановления'))
         setRecoveryCode(result.recovery_code)
         setRecoveryCopied(false)
       } else if (mode === 'recover') {
         const result = await xominaRecover(normalized, recoveryInput.trim(), password)
-        if (!result.recovery_code) throw new Error('Сервер не выдал новый код восстановления')
+        if (!result.recovery_code) throw new Error(t('Сервер не выдал новый код восстановления'))
         setRecoveryCode(result.recovery_code)
         setRecoveryCopied(false)
       } else {
