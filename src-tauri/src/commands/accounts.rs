@@ -71,6 +71,11 @@ pub async fn xomina_me() -> Result<serde_json::Value, String> {
 }
 
 #[tauri::command]
+pub fn xomina_session_present() -> Result<bool, String> {
+    engine::xomina_session_present()
+}
+
+#[tauri::command]
 pub async fn xomina_session_status() -> Result<bool, String> {
     engine::xomina_session_status().await
 }
