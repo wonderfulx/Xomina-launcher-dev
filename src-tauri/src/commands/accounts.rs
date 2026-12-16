@@ -41,7 +41,6 @@ pub async fn discord_reconnect() -> discord::DiscordStatus {
 pub async fn discord_clear() { discord::clear().await; }
 
 #[tauri::command]
-#[tauri::command]
 pub async fn xomina_register(username: String, password: String) -> Result<serde_json::Value, String> {
     engine::xomina_register(username, password).await
 }
@@ -85,6 +84,7 @@ pub async fn xomina_logout() -> Result<(), String> {
     engine::xomina_logout().await
 }
 
+#[tauri::command]
 pub async fn ms_device_start() -> Result<serde_json::Value, String> { engine::ms_device_start().await }
 
 #[tauri::command]
