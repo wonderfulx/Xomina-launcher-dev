@@ -1008,6 +1008,8 @@ export const xominaRefresh = () => invoke<XominaAuthResult>('xomina_refresh')
 
 export const xominaMe = () => invoke<{ ok: boolean; user: { id: string; username: string } }>('xomina_me')
 
+export const xominaSessionPresent = () => invoke<boolean>('xomina_session_present')
+
 export const xominaSessionStatus = () => invoke<boolean>('xomina_session_status')
 
 export const xominaLogout = () => invoke<void>('xomina_logout')
