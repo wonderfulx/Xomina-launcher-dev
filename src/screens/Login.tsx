@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Icon } from '../components/Icon'
 import { PxIcon } from '../components/PxIcon'
 import { LicenceBuyLink, type GameAccountKind } from '../components/AccountChoice'
@@ -138,7 +138,7 @@ export function Login({ on }: { on: boolean }) {
     enterXominaApp()
   }
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy || recoveryCode) return
     setError('')
@@ -199,6 +199,9 @@ export function Login({ on }: { on: boolean }) {
                   <div className="login-code-actions">
                     <button className="btn sm secondary" type="button" onClick={() => void copyRecoveryCode()}>
                       {recoveryCopied ? t('Скопировано') : t('Скопировать код')}
+                    </button>
+                    <button className="btn sm ghost" type="button" onClick={() => setRecoveryCopied(true)}>
+                      {t('Я сохранил код вручную')}
                     </button>
                   </div>
                 </div>
