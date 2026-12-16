@@ -184,6 +184,13 @@ pub async fn xomina_me() -> Result<Value, String> {
     Ok(public_result(value))
 }
 
+pub fn xomina_session_present() -> Result<bool, String> {
+    let keys = vec![ACCESS_KEY.to_string(), REFRESH_KEY.to_string()];
+    let present = crate::secrets::present(&keys)?;
+    Ok(present.get(ACCESS_KEY).copied().unwrap_or(false)
+        && present.get(REFRESH_KEY).copied().unwrap_or(false))
+}
+
 pub async fn xomina_session_status() -> Result<bool, String> {
     match xomina_me().await {
         Ok(_) => Ok(true),
