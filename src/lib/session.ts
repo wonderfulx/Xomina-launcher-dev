@@ -9,7 +9,7 @@ import { refreshProfiles } from '../state/profiles'
 import { refreshGameNick } from '../state/gameNick'
 import { showToast, useUi } from '../state/ui'
 import { hasTauri } from '../ipc/tauri'
-import { millidaLogout } from '../ipc/commands'
+import { millidaLogout, xominaLogout } from '../ipc/commands'
 import { refreshSessionState } from './secure'
 import { playSound } from './sound'
 import { maybeStartOnboarding } from '../state/onboarding'
@@ -158,12 +158,12 @@ export function showLogin(reason: LoginReason = 'button') {
 
 /** Выйти по просьбе игрока: токены в ядре и аккаунт Millida/TG из списка. Игровые аккаунты остаются. */
 export function signOut() {
-  dropMillidaSession()
-  const acc = useAccounts.getState()
-  acc.list
-    .filter((a) => a.kind === 'millida' || a.kind === 'tg')
-    .forEach((a) => acc.remove(a.id))
+  forgetSessionView()
+  if (hasTauri()) {
+    void xominaLogout()
+      .then(() => refreshSessionState())
+      .catch((e: unknown) => showToast(t(errorText(e)), 'error'))
+  }
   showLogin()
   track('error', { where: 'session_lost', code: 'user' }, { ok: false })
-  void refreshGameNick()
 }
