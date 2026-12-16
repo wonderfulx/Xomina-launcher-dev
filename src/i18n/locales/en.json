@@ -7573,5 +7573,8 @@
   "сервер Xomina не выдал корректную сессию": "The Xomina server did not return a valid session",
   "имя: 3–24 символа (a-z, 0-9, _); пароль: 12–72 байта": "Username: 3–24 characters (a-z, 0-9, _); password: 12–72 bytes",
   "проверьте имя пользователя и пароль": "Check your username and password",
-  "проверьте имя, код восстановления и новый пароль": "Check your username, recovery code, and new password"
+  "проверьте имя, код восстановления и новый пароль": "Check your username, recovery code, and new password",
+  "Пароль должен содержать от 12 до 72 байт UTF-8.": "Password must contain 12–72 UTF-8 bytes.",
+  "Сервер не выдал код восстановления": "The server did not return a recovery code.",
+  "Сервер не выдал новый код восстановления": "The server did not return a new recovery code."
 }
