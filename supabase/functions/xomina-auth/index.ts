@@ -94,16 +94,19 @@ Deno.serve(async (req: Request) => {
       if (!validUsername(body.username) || !validPassword(body.password)) {
         return respond(400, { error: "invalid_registration" });
       }
+      const rateKey = (req.headers.get("cf-connecting-ip") ?? "unknown").slice(0, 128);
       const { data, error } = await admin.rpc("xomina_register", {
         p_username: body.username.toLowerCase(),
         p_password: body.password,
         p_client_label: clientLabel,
+        p_rate_key: rateKey,
       });
       if (error) {
         if (error.code === "23505") return respond(409, { error: "username_taken" });
         if (error.code === "22023") return respond(400, { error: "invalid_registration" });
         return respond(500, { error: "registration_failed" });
       }
+      if (data?.error === "rate_limited") return respond(429, { error: "rate_limited" });
       return respond(201, { ok: true, ...data });
     }
 
