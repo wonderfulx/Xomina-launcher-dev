@@ -52,6 +52,15 @@ pub async fn xomina_login(username: String, password: String) -> Result<serde_js
 }
 
 #[tauri::command]
+pub async fn xomina_recover(
+    username: String,
+    recovery_code: String,
+    new_password: String,
+) -> Result<serde_json::Value, String> {
+    engine::xomina_recover(username, recovery_code, new_password).await
+}
+
+#[tauri::command]
 pub async fn xomina_refresh() -> Result<serde_json::Value, String> {
     engine::xomina_refresh().await
 }
