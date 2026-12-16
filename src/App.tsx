@@ -94,6 +94,7 @@ import { markPreview, parseMark } from './lib/waypointShare'
 import { effectiveNick, getAccount, hydrateAccountsFromCore, restoreAccounts, useAccounts } from './state/accounts'
 import { startAccountsBridge } from './state/accountsBridge'
 import { useOnboarding } from './state/onboarding'
+import { setXominaIdentity } from './state/xominaIdentity'
 import { useEverTrue } from './lib/everTrue'
 import { initAccent } from './lib/accent'
 import { initDensity } from './lib/density'
@@ -274,7 +275,7 @@ import { watchArcania2 } from './lib/arcaniaRelease'
 import { watchPromoServers } from './lib/promoServers'
 import { startLiveLog } from './components/liveLogStore'
 import { hideBoot } from './lib/boot'
-import { frontendReady, xominaSessionStatus } from './ipc/commands'
+import { frontendReady, xominaMe } from './ipc/commands'
 import { initTelemetry, track, trackAppExit } from './lib/telemetry'
 import { screenPainted } from './lib/screenOpen'
 import { reportWebviewFailure, setLauncherIdleMemory, watchHeap, watchWebviewContext } from './lib/webviewHealth'
@@ -587,11 +588,14 @@ export function App() {
         entered = true
         // Validate against the server in the background. A network outage keeps the
         // locally stored session; only a confirmed invalid/revoked session opens login.
-        void xominaSessionStatus()
-          .then((valid) => {
-            if (!valid) showLogin('expired')
+        void xominaMe()
+          .then((result) => setXominaIdentity(result.user))
+          .catch((error: unknown) => {
+            if (String(error).trim() === 'unauthorized') {
+              setXominaIdentity(null)
+              showLogin('expired')
+            }
           })
-          .catch(() => {})
       } else {
         showLogin(noAccountReason(false))
       }
