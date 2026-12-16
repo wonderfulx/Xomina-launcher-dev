@@ -5,7 +5,7 @@ import { LicenceBuyLink, type GameAccountKind } from '../components/AccountChoic
 import { KindPanel } from '../modals/AccountAdd'
 import { LangPicker } from '../components/LangPicker'
 import { useT } from '../i18n'
-import { xominaLogin, xominaRegister } from '../ipc/commands'
+import { xominaLogin, xominaRecover, xominaRegister } from '../ipc/commands'
 import { copyText } from '../lib/clipboard'
 import { enterXominaApp } from '../lib/session'
 import { refreshSessionState } from '../lib/secure'
@@ -120,10 +120,11 @@ export function Login({ on }: { on: boolean }) {
   const t = useT()
   const step = useFirstRun((s) => s.open)
   const why = useLoginWhy((s) => s.why)
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<'login' | 'register' | 'recover'>('login')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [recoveryInput, setRecoveryInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [recoveryCode, setRecoveryCode] = useState('')
@@ -143,7 +144,7 @@ export function Login({ on }: { on: boolean }) {
     if (busy || recoveryCode) return
     setError('')
     const normalized = username.trim().toLowerCase()
-    if (mode === 'register' && password !== confirmPassword) {
+    if ((mode === 'register' || mode === 'recover') && password !== confirmPassword) {
       setError(t('Пароли не совпадают'))
       return
     }
@@ -154,6 +155,11 @@ export function Login({ on }: { on: boolean }) {
         if (!result.recovery_code) throw new Error('Сервер не выдал код восстановления')
         setRecoveryCode(result.recovery_code)
         setRecoveryCopied(false)
+      } else if (mode === 'recover') {
+        const result = await xominaRecover(normalized, recoveryInput.trim(), password)
+        if (!result.recovery_code) throw new Error('Сервер не выдал новый код восстановления')
+        setRecoveryCode(result.recovery_code)
+        setRecoveryCopied(false)
       } else {
         await xominaLogin(normalized, password)
         await continueIntoLauncher()
@@ -162,6 +168,7 @@ export function Login({ on }: { on: boolean }) {
       const message = String(reason)
       if (message.includes('username_taken')) setError(t('Это имя пользователя уже занято'))
       else if (message.includes('invalid_credentials')) setError(t('Неверное имя пользователя или пароль'))
+      else if (message.includes('invalid_recovery')) setError(t('Неверный код восстановления'))
       else if (message.includes('rate_limited')) setError(t('Слишком много попыток. Подождите 15 минут.'))
       else if (message.includes('service_unavailable') || message.includes('не удалось связаться')) setError(t('Сервис временно недоступен. Попробуйте позже.'))
       else setError(message.replace(/^Error:\s*/, ''))
@@ -251,13 +258,26 @@ export function Login({ on }: { on: boolean }) {
                       autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                       minLength={12}
                       maxLength={72}
-                      placeholder={t('Пароль (не менее 12 символов)')}
+                      placeholder={t(mode === 'recover' ? 'Новый пароль (не менее 12 символов)' : 'Пароль (не менее 12 символов)')}
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       required
                     />
                   </div>
-                  {mode === 'register' ? (
+                  {mode === 'recover' ? (
+                    <div className="input">
+                      <input
+                        aria-label={t('Код восстановления')}
+                        autoComplete="off"
+                        maxLength={48}
+                        placeholder={t('Код восстановления')}
+                        value={recoveryInput}
+                        onChange={(event) => setRecoveryInput(event.target.value)}
+                        required
+                      />
+                    </div>
+                  ) : null}
+                  {mode === 'register' || mode === 'recover' ? (
                     <>
                       <div className="input">
                         <input
@@ -272,7 +292,7 @@ export function Login({ on }: { on: boolean }) {
                           required
                         />
                       </div>
-                      <p className="sub">{t('Имя: 3–24 символа, латиница, цифры и _. Пароль: 12–72 байта.')}</p>
+                      <p className="sub">{t(mode === 'recover' ? 'Введите одноразовый код и новый пароль.' : 'Имя: 3–24 символа, латиница, цифры и _. Пароль: 12–72 байта.')}</p>
                     </>
                   ) : null}
                   {error ? <p className="login-reg" role="alert">{error}</p> : null}
@@ -298,19 +318,35 @@ export function Login({ on }: { on: boolean }) {
                     {t('Назад')}
                   </button>
                 ) : null}
-                <button
-                  className="btn md ghost"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setMode(mode === 'login' ? 'register' : 'login')
+                {mode === 'login' ? (
+                  <button className="btn md ghost" type="button" disabled={busy} onClick={() => {
+                    setMode('register')
+                    setError('')
+                    setPassword('')
+                  }}>
+                    {t('Нет аккаунта? Создать')}
+                  </button>
+                ) : (
+                  <button className="btn md ghost" type="button" disabled={busy} onClick={() => {
+                    setMode('login')
                     setError('')
                     setPassword('')
                     setConfirmPassword('')
-                  }}
-                >
-                  {mode === 'login' ? t('Нет аккаунта? Создать') : t('Уже есть аккаунт? Войти')}
-                </button>
+                    setRecoveryInput('')
+                  }}>
+                    {t('Назад ко входу')}
+                  </button>
+                )}
+                {mode === 'login' ? (
+                  <button className="btn md ghost" type="button" disabled={busy} onClick={() => {
+                    setMode('recover')
+                    setError('')
+                    setPassword('')
+                    setConfirmPassword('')
+                  }}>
+                    {t('Забыли пароль?')}
+                  </button>
+                ) : null}
                 <OfflineEntryBlock />
                 <div className="trust">
                   <Icon id="i-shield" />
