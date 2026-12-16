@@ -36,6 +36,7 @@ const { refreshSessionState, hasXominaSession } = await import('./secure')
 const { signOut, showLogin } = await import('./session')
 const { useAccounts } = await import('../state/accounts')
 const { useUi } = await import('../state/ui')
+const { setXominaIdentity, useXominaIdentity } = await import('../state/xominaIdentity')
 
 describe('Xomina session lifecycle', () => {
   beforeEach(() => {
@@ -44,6 +45,7 @@ describe('Xomina session lifecycle', () => {
     logouts = 0
     logoutFails = false
     store.clear()
+    setXominaIdentity({ id: 'user-1', username: 'xomina' })
     useAccounts.setState({
       list: [
         { id: 'game-1', nick: 'Steve', kind: 'microsoft' },
@@ -62,10 +64,11 @@ describe('Xomina session lifecycle', () => {
   })
 
   test('opening the sign-in screen does not revoke or erase a valid session', () => {
-    showLogin('expired')
+    showLogin('button')
     expect(useUi.getState().logged).toBe(false)
     expect(logouts).toBe(0)
     expect(hasXominaSession()).toBe(true)
+    expect(useXominaIdentity.getState().user).toEqual({ id: 'user-1', username: 'xomina' })
     expect(useAccounts.getState().list.map((account) => account.id)).toEqual(['game-1', 'legacy-1'])
   })
 
@@ -75,6 +78,7 @@ describe('Xomina session lifecycle', () => {
     expect(logouts).toBe(1)
     expect(await refreshSessionState()).toBe('ok')
     expect(hasXominaSession()).toBe(false)
+    expect(useXominaIdentity.getState().user).toBeNull()
     expect(useAccounts.getState().list.map((account) => account.id)).toEqual(['game-1'])
   })
 
@@ -84,6 +88,7 @@ describe('Xomina session lifecycle', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(logouts).toBe(1)
     expect(hasXominaSession()).toBe(true)
+    expect(useXominaIdentity.getState().user).toBeNull()
     expect(useAccounts.getState().list.map((account) => account.id)).toEqual(['game-1'])
   })
 })
