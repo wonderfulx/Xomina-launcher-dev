@@ -1001,6 +1001,9 @@ export const xominaRegister = (username: string, password: string) =>
 export const xominaLogin = (username: string, password: string) =>
   invoke<XominaAuthResult>('xomina_login', { username, password })
 
+export const xominaRecover = (username: string, recoveryCode: string, newPassword: string) =>
+  invoke<XominaAuthResult>('xomina_recover', { username, recoveryCode, newPassword })
+
 export const xominaRefresh = () => invoke<XominaAuthResult>('xomina_refresh')
 
 export const xominaMe = () => invoke<{ ok: boolean; user: { id: string; username: string } }>('xomina_me')
