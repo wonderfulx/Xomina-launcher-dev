@@ -661,6 +661,7 @@ pub fn run() {
             commands::profiles::import_dropped_pack,
             commands::accounts::xomina_register,
             commands::accounts::xomina_login,
+            commands::accounts::xomina_recover,
             commands::accounts::xomina_refresh,
             commands::accounts::xomina_me,
             commands::accounts::xomina_session_status,
