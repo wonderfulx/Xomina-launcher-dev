@@ -10,6 +10,7 @@ import { copyText } from '../lib/clipboard'
 import { enterXominaApp } from '../lib/session'
 import { refreshSessionState } from '../lib/secure'
 import { finishFirstRun, useFirstRun } from '../state/firstRun'
+import { setXominaIdentity } from '../state/xominaIdentity'
 import { isGameAccountKind, useAccounts } from '../state/accounts'
 import { refreshGameNick } from '../state/gameNick'
 import { openExt } from '../lib/api'
@@ -157,16 +158,19 @@ export function Login({ on }: { on: boolean }) {
     try {
       if (mode === 'register') {
         const result = await xominaRegister(normalized, password)
+        setXominaIdentity(result.user)
         if (!result.recovery_code) throw new Error(t('Сервер не выдал код восстановления'))
         setRecoveryCode(result.recovery_code)
         setRecoveryCopied(false)
       } else if (mode === 'recover') {
         const result = await xominaRecover(normalized, recoveryInput.trim(), password)
+        setXominaIdentity(result.user)
         if (!result.recovery_code) throw new Error(t('Сервер не выдал новый код восстановления'))
         setRecoveryCode(result.recovery_code)
         setRecoveryCopied(false)
       } else {
-        await xominaLogin(normalized, password)
+        const result = await xominaLogin(normalized, password)
+        setXominaIdentity(result.user)
         await continueIntoLauncher()
       }
     } catch (reason) {
