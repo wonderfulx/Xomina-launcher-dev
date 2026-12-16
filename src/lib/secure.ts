@@ -1,6 +1,6 @@
 // Session state exposed to the UI. Access and refresh credentials remain in the native OS vault.
 import { hasTauri } from '../ipc/tauri'
-import { sessionStatus, xominaSessionStatus } from '../ipc/commands'
+import { sessionStatus, xominaSessionPresent } from '../ipc/commands'
 import { DEMO_USER } from './demo'
 
 export const SECRETS_CHANGED_EVENT = 'xomina-secrets-changed'
@@ -64,20 +64,23 @@ export async function refreshSessionState(retries = 0): Promise<SessionCheck> {
 
   for (let attempt = 0; ; attempt++) {
     try {
-      const [oldStatus, xominaStatus] = await Promise.all([
-        sessionStatus(knownAccountIds()),
-        xominaSessionStatus(),
-      ])
-      legacySession = !!oldStatus.millida
-      xomina = !!xominaStatus
-      microsoftAccounts = new Map(
-        Object.entries(oldStatus.accounts || {}).map(([id, present]) => [id, !!present]),
-      )
+      // Presence is read from the native vault, not by calling the network. A temporary outage
+      // must not turn a valid stored session into a false sign-out.
+      xomina = await xominaSessionPresent()
+      try {
+        const oldStatus = await sessionStatus(knownAccountIds())
+        legacySession = !!oldStatus.millida
+        microsoftAccounts = new Map(
+          Object.entries(oldStatus.accounts || {}).map(([id, present]) => [id, !!present]),
+        )
+      } catch (e) {
+        console.warn('[secure] secondary account status is unknown', e)
+      }
       announce()
       return 'ok'
     } catch (e) {
       if (attempt >= retries) {
-        console.warn('[secure] session status is unknown', e)
+        console.warn('[secure] native session presence is unknown', e)
         return 'failed'
       }
       await new Promise((resolve) =>
@@ -86,7 +89,6 @@ export async function refreshSessionState(retries = 0): Promise<SessionCheck> {
     }
   }
 }
-
 export function initSecrets(): Promise<SessionCheck> {
   if (readyPromise) return readyPromise
   dropLegacyTokens()
