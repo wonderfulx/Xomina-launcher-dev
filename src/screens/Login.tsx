@@ -232,7 +232,9 @@ export function Login({ on }: { on: boolean }) {
                       ? t('Играть с людьми — после входа')
                       : mode === 'login'
                         ? t('Войдите в свой аккаунт Xomina')
-                        : t('Имя пользователя и пароль для аккаунта Xomina')}
+                        : mode === 'register'
+                          ? t('Имя пользователя и пароль для аккаунта Xomina')
+                          : t('Введите код восстановления и новый пароль')}
                 </p>
                 <form onSubmit={submit}>
                   <div className="input">
