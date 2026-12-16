@@ -211,8 +211,9 @@ pub async fn xomina_me() -> Result<Value, String> {
 pub fn xomina_session_present() -> Result<bool, String> {
     let keys = vec![ACCESS_KEY.to_string(), REFRESH_KEY.to_string()];
     let present = crate::secrets::present(&keys)?;
-    Ok(present.get(ACCESS_KEY).copied().unwrap_or(false)
-        && present.get(REFRESH_KEY).copied().unwrap_or(false))
+    // A refresh token is sufficient to restore the short-lived access token.
+    // Do not falsely sign the user out if the access-token entry was lost independently.
+    Ok(present.get(REFRESH_KEY).copied().unwrap_or(false))
 }
 
 pub async fn xomina_session_status() -> Result<bool, String> {
