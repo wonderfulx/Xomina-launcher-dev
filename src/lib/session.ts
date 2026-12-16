@@ -9,7 +9,7 @@ import { refreshProfiles } from '../state/profiles'
 import { refreshGameNick } from '../state/gameNick'
 import { showToast, useUi } from '../state/ui'
 import { hasTauri } from '../ipc/tauri'
-import { millidaLogout, xominaLogout } from '../ipc/commands'
+import { xominaLogout } from '../ipc/commands'
 import { refreshSessionState } from './secure'
 import { playSound } from './sound'
 import { maybeStartOnboarding } from '../state/onboarding'
@@ -101,28 +101,6 @@ function forgetSessionView() {
   // тумблеры до ответа сервера.
   usePrivacy.setState({ loaded: false, error: '', saving: null })
   resetMoney()
-}
-
-/** Ядро доделывает отложенный выход при каждой проверке сессии: проверка прошла — токенов нет. */
-const SIGN_OUT_RECHECK_MS = 3000
-const SIGN_OUT_RECHECKS = 5
-
-function recheckSignOut(left: number) {
-  void refreshSessionState().then((check) => {
-    if (check === 'failed' && left > 0) setTimeout(() => recheckSignOut(left - 1), SIGN_OUT_RECHECK_MS)
-  })
-}
-
-function dropMillidaSession() {
-  forgetSessionView()
-  if (!hasTauri()) return
-  void millidaLogout().then(
-    () => refreshSessionState(),
-    (e: unknown) => {
-      showToast(t(errorText(e)), 'error')
-      recheckSignOut(SIGN_OUT_RECHECKS)
-    },
-  )
 }
 
 /** Почему лаунчер открыл вход сам: по ним в телеметрии видно, откуда «выкидывает». */
