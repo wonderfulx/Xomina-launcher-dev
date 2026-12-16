@@ -36,6 +36,14 @@ function validUsername(value: unknown): value is string {
   return typeof value === "string" && /^[a-z0-9_]{3,24}$/i.test(value);
 }
 
+function clientRateKey(req: Request): string {
+  const forwarded = req.headers.get("cf-connecting-ip")
+    ?? req.headers.get("x-real-ip")
+    ?? req.headers.get("x-forwarded-for")?.split(",")[0]
+    ?? "unknown";
+  return forwarded.trim().slice(0, 128) || "unknown";
+}
+
 function bearer(req: Request): string | null {
   const value = req.headers.get("authorization") ?? "";
   const match = value.match(/^Bearer\s+([0-9a-f]{64})$/i);
@@ -94,7 +102,7 @@ Deno.serve(async (req: Request) => {
       if (!validUsername(body.username) || !validPassword(body.password)) {
         return respond(400, { error: "invalid_registration" });
       }
-      const rateKey = (req.headers.get("cf-connecting-ip") ?? "unknown").slice(0, 128);
+      const rateKey = clientRateKey(req);
       const { data, error } = await admin.rpc("xomina_register", {
         p_username: body.username.toLowerCase(),
         p_password: body.password,
