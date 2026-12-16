@@ -10,6 +10,7 @@ import { refreshGameNick } from '../state/gameNick'
 import { showToast, useUi } from '../state/ui'
 import { hasTauri } from '../ipc/tauri'
 import { xominaLogout } from '../ipc/commands'
+import { setXominaIdentity } from '../state/xominaIdentity'
 import { refreshSessionState } from './secure'
 import { playSound } from './sound'
 import { maybeStartOnboarding } from '../state/onboarding'
@@ -95,6 +96,7 @@ export function enterXominaApp(again = false) {
 /** Забыть то, что вебвью знает о сессии Millida (профиль, кошелёк, приватность), и спросить ядро заново. */
 function forgetSessionView() {
   forgetSharedGets()
+  setXominaIdentity(null)
   MILLIDA_PROFILE = null
   localStorage.removeItem(MILLIDA_USER_KEY)
   // Приватность привязана к аккаунту: следующий вход не должен видеть чужие
