@@ -122,8 +122,7 @@ Deno.serve(async (req: Request) => {
       if (!validUsername(body.username) || !validPassword(body.password)) {
         return respond(400, { error: "invalid_credentials" });
       }
-      const forwarded = req.headers.get("cf-connecting-ip") ?? "unknown";
-      const rateKey = forwarded.slice(0, 128);
+      const rateKey = clientRateKey(req);
       const { data, error } = await admin.rpc("xomina_login", {
         p_username: body.username.toLowerCase(),
         p_password: body.password,
