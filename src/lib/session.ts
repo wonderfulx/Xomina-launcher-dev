@@ -73,6 +73,25 @@ export function enterApp(again = false) {
   void loadMoney()
 }
 
+/**
+ * Enter the shell after Xomina authentication. Account-backed services are loaded only
+ * after their endpoints have been migrated to the Xomina backend.
+ */
+export function enterXominaApp(again = false) {
+  if (!again) playSound('login')
+  forgetSharedGets()
+  useUi.getState().setLogged(true)
+  syncAuth()
+  if (!again) void maybeStartOnboarding()
+  if (useLoginWhy.getState().why === 'party') useLoginWhy.setState({ why: null })
+  if (useLoginWhy.getState().why === 'hosting') {
+    useLoginWhy.setState({ why: null })
+    void import('../state/hostingEntry').then((m) => m.resumeHosting('login_hosting'))
+  }
+  void import('./appIcon').then((m) => m.syncAppIcon()).catch((e) => console.warn('[appIcon] sync', e))
+  if (!again) noteAppRun()
+}
+
 /** Забыть то, что вебвью знает о сессии Millida (профиль, кошелёк, приватность), и спросить ядро заново. */
 function forgetSessionView() {
   forgetSharedGets()
