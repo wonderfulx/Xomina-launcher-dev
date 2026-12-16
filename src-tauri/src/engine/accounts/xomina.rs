@@ -157,6 +157,7 @@ pub async fn xomina_recover(
     new_password: String,
 ) -> Result<Value, String> {
     let username = username.trim().to_ascii_lowercase();
+    let recovery_code = recovery_code.trim().to_ascii_lowercase();
     if !valid_username(&username) || !valid_password(&new_password)
         || recovery_code.len() != 48
         || !recovery_code.bytes().all(|b| b.is_ascii_hexdigit())
