@@ -36,7 +36,6 @@ const ChestOpenHost = lazy(() => import('./components/daily/ChestOpen').then((m)
 const ProjectModal = lazy(() => import('./modals/Project').then((m) => ({ default: m.ProjectModal })))
 const NewBuildModal = lazy(() => import('./modals/NewBuild').then((m) => ({ default: m.NewBuildModal })))
 const OnboardingModal = lazy(() => import('./modals/Onboarding').then((m) => ({ default: m.OnboardingModal })))
-import { gameStepPending, hasGameAccount, useFirstRun } from './state/firstRun'
 import { UpdateBanner } from './components/UpdateBanner'
 import { PartyHost } from './components/party/PartyHost'
 import { ChatNotify } from './components/ChatNotify'
