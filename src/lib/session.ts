@@ -9,7 +9,8 @@ import { refreshProfiles } from '../state/profiles'
 import { refreshGameNick } from '../state/gameNick'
 import { showToast, useUi } from '../state/ui'
 import { hasTauri } from '../ipc/tauri'
-import { millidaLogout } from '../ipc/commands'
+import { xominaLogout } from '../ipc/commands'
+import { setXominaIdentity } from '../state/xominaIdentity'
 import { refreshSessionState } from './secure'
 import { playSound } from './sound'
 import { maybeStartOnboarding } from '../state/onboarding'
@@ -73,37 +74,35 @@ export function enterApp(again = false) {
   void loadMoney()
 }
 
+/**
+ * Enter the shell after Xomina authentication. Account-backed services are loaded only
+ * after their endpoints have been migrated to the Xomina backend.
+ */
+export function enterXominaApp(again = false) {
+  if (!again) playSound('login')
+  forgetSharedGets()
+  useUi.getState().setLogged(true)
+  syncAuth()
+  if (!again) void maybeStartOnboarding()
+  if (useLoginWhy.getState().why === 'party') useLoginWhy.setState({ why: null })
+  if (useLoginWhy.getState().why === 'hosting') {
+    useLoginWhy.setState({ why: null })
+    void import('../state/hostingEntry').then((m) => m.resumeHosting('login_hosting'))
+  }
+  void import('./appIcon').then((m) => m.syncAppIcon()).catch((e) => console.warn('[appIcon] sync', e))
+  if (!again) noteAppRun()
+}
+
 /** Забыть то, что вебвью знает о сессии Millida (профиль, кошелёк, приватность), и спросить ядро заново. */
 function forgetSessionView() {
   forgetSharedGets()
+  setXominaIdentity(null)
   MILLIDA_PROFILE = null
   localStorage.removeItem(MILLIDA_USER_KEY)
   // Приватность привязана к аккаунту: следующий вход не должен видеть чужие
   // тумблеры до ответа сервера.
   usePrivacy.setState({ loaded: false, error: '', saving: null })
   resetMoney()
-}
-
-/** Ядро доделывает отложенный выход при каждой проверке сессии: проверка прошла — токенов нет. */
-const SIGN_OUT_RECHECK_MS = 3000
-const SIGN_OUT_RECHECKS = 5
-
-function recheckSignOut(left: number) {
-  void refreshSessionState().then((check) => {
-    if (check === 'failed' && left > 0) setTimeout(() => recheckSignOut(left - 1), SIGN_OUT_RECHECK_MS)
-  })
-}
-
-function dropMillidaSession() {
-  forgetSessionView()
-  if (!hasTauri()) return
-  void millidaLogout().then(
-    () => refreshSessionState(),
-    (e: unknown) => {
-      showToast(t(errorText(e)), 'error')
-      recheckSignOut(SIGN_OUT_RECHECKS)
-    },
-  )
 }
 
 /** Почему лаунчер открыл вход сам: по ним в телеметрии видно, откуда «выкидывает». */
@@ -139,12 +138,16 @@ export function showLogin(reason: LoginReason = 'button') {
 
 /** Выйти по просьбе игрока: токены в ядре и аккаунт Millida/TG из списка. Игровые аккаунты остаются. */
 export function signOut() {
-  dropMillidaSession()
-  const acc = useAccounts.getState()
-  acc.list
-    .filter((a) => a.kind === 'millida' || a.kind === 'tg')
-    .forEach((a) => acc.remove(a.id))
+  forgetSessionView()
+  const accounts = useAccounts.getState()
+  accounts.list
+    .filter((account) => account.kind === 'millida' || account.kind === 'tg')
+    .forEach((account) => accounts.remove(account.id))
+  if (hasTauri()) {
+    void xominaLogout()
+      .then(() => refreshSessionState())
+      .catch((e: unknown) => showToast(t(errorText(e)), 'error'))
+  }
   showLogin()
   track('error', { where: 'session_lost', code: 'user' }, { ok: false })
-  void refreshGameNick()
 }

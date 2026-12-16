@@ -8,3 +8,7 @@ verify_jwt = false
 
 [functions.moderate-report]
 verify_jwt = false
+
+# Xomina access tokens are opaque and are validated against the private session store.
+[functions.xomina-auth]
+verify_jwt = false

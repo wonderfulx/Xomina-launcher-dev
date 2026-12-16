@@ -41,6 +41,50 @@ pub async fn discord_reconnect() -> discord::DiscordStatus {
 pub async fn discord_clear() { discord::clear().await; }
 
 #[tauri::command]
+pub async fn xomina_register(username: String, password: String) -> Result<serde_json::Value, String> {
+    engine::xomina_register(username, password).await
+}
+
+#[tauri::command]
+pub async fn xomina_login(username: String, password: String) -> Result<serde_json::Value, String> {
+    engine::xomina_login(username, password).await
+}
+
+#[tauri::command]
+pub async fn xomina_recover(
+    username: String,
+    recovery_code: String,
+    new_password: String,
+) -> Result<serde_json::Value, String> {
+    engine::xomina_recover(username, recovery_code, new_password).await
+}
+
+#[tauri::command]
+pub async fn xomina_refresh() -> Result<serde_json::Value, String> {
+    engine::xomina_refresh().await
+}
+
+#[tauri::command]
+pub async fn xomina_me() -> Result<serde_json::Value, String> {
+    engine::xomina_me().await
+}
+
+#[tauri::command(async)]
+pub fn xomina_session_present() -> Result<bool, String> {
+    engine::xomina_session_present()
+}
+
+#[tauri::command]
+pub async fn xomina_session_status() -> Result<bool, String> {
+    engine::xomina_session_status().await
+}
+
+#[tauri::command]
+pub async fn xomina_logout() -> Result<(), String> {
+    engine::xomina_logout().await
+}
+
+#[tauri::command]
 pub async fn ms_device_start() -> Result<serde_json::Value, String> { engine::ms_device_start().await }
 
 #[tauri::command]

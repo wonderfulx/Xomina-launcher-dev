@@ -36,7 +36,6 @@ const ChestOpenHost = lazy(() => import('./components/daily/ChestOpen').then((m)
 const ProjectModal = lazy(() => import('./modals/Project').then((m) => ({ default: m.ProjectModal })))
 const NewBuildModal = lazy(() => import('./modals/NewBuild').then((m) => ({ default: m.NewBuildModal })))
 const OnboardingModal = lazy(() => import('./modals/Onboarding').then((m) => ({ default: m.OnboardingModal })))
-import { gameStepPending, hasGameAccount, useFirstRun } from './state/firstRun'
 import { UpdateBanner } from './components/UpdateBanner'
 import { PartyHost } from './components/party/PartyHost'
 import { ChatNotify } from './components/ChatNotify'
@@ -92,9 +91,10 @@ import { initDesktopToasts, showAwayCard, showDesktopToast } from './lib/desktop
 import { parseInvite } from './lib/invite'
 import { parseCallLog } from './lib/call/callLog'
 import { markPreview, parseMark } from './lib/waypointShare'
-import { effectiveNick, getAccount, getMillidaAccount, hydrateAccountsFromCore, restoreAccounts, useAccounts } from './state/accounts'
+import { effectiveNick, getAccount, hydrateAccountsFromCore, restoreAccounts, useAccounts } from './state/accounts'
 import { startAccountsBridge } from './state/accountsBridge'
-import { markMillidaEver, millidaEver, useOnboarding } from './state/onboarding'
+import { useOnboarding } from './state/onboarding'
+import { setXominaIdentity } from './state/xominaIdentity'
 import { useEverTrue } from './lib/everTrue'
 import { initAccent } from './lib/accent'
 import { initDensity } from './lib/density'
@@ -261,8 +261,8 @@ import { initAutostart } from './lib/autostart'
 import { initStreakActivity } from './lib/streakActivity'
 import { useMods } from './state/mods'
 import { refreshMsAccounts } from './state/msLogin'
-import { enterApp, noAccountReason, showLogin } from './lib/session'
-import { initSecrets, refreshSessionState, type SessionCheck } from './lib/secure'
+import { enterXominaApp, noAccountReason, showLogin } from './lib/session'
+import { hasXominaSession, initSecrets, refreshSessionState, type SessionCheck } from './lib/secure'
 import { listenEarlyWindow, listenGameCrash, listenGameExit, listenGameServer, listenGameStuck, listenGameWindow, listenLaunchWarning, listenOwnModOff, listenDepSteps, listenModProblems, listenPackAccessLost, listenTrayExit } from './ipc/events'
 import { useCrash } from './state/crash'
 import { fixMark, forgetCrash, rememberCrash } from './lib/repair'
@@ -275,7 +275,7 @@ import { watchArcania2 } from './lib/arcaniaRelease'
 import { watchPromoServers } from './lib/promoServers'
 import { startLiveLog } from './components/liveLogStore'
 import { hideBoot } from './lib/boot'
-import { frontendReady } from './ipc/commands'
+import { frontendReady, xominaMe } from './ipc/commands'
 import { initTelemetry, track, trackAppExit } from './lib/telemetry'
 import { screenPainted } from './lib/screenOpen'
 import { reportWebviewFailure, setLauncherIdleMemory, watchHeap, watchWebviewContext } from './lib/webviewHealth'
@@ -559,36 +559,46 @@ export function App() {
     let entered = false
     const decide = (check: SessionCheck, rechecks: number) => {
       const acc = getAccount()
-      const millida = getMillidaAccount()
-      if (millida) markMillidaEver()
-      // Ядро не ответило: сессия, скорее всего, жива — открываем лаунчер сразу и переспрашиваем в фоне.
-      if (!preview && millida && check === 'failed') {
-        if (!entered) {
+      const xomina = hasXominaSession()
+
+      // An unreadable vault is not a confirmed sign-out. Keep an already-known Xomina
+      // session usable while the native store is retried.
+      if (!preview && check === 'failed') {
+        if (xomina && !entered) {
           entered = true
-          enterApp()
+          enterXominaApp()
         }
-        if (rechecks < START_RECHECKS) window.setTimeout(() => void refreshSessionState().then((c) => decide(c, rechecks + 1)), rechecks ? START_RECHECK_MS : START_FIRST_RECHECK_MS)
+        if (rechecks < START_RECHECKS) {
+          window.setTimeout(
+            () => void refreshSessionState().then((result) => decide(result, rechecks + 1)),
+            rechecks ? START_RECHECK_MS : START_FIRST_RECHECK_MS,
+          )
+        } else if (!xomina) {
+          showLogin(noAccountReason(false))
+        }
         return
       }
-      if (!preview && millida && !hasMillidaAccount() && rechecks === 0) {
-        window.setTimeout(() => void refreshSessionState().then((c) => decide(c, 1)), START_FIRST_RECHECK_MS)
-        return
-      }
-      if (millida && !hasMillidaAccount() && !preview) {
-        showLogin('start-no-session')
-        showToast(t('Сессия истекла — войди заново'), 'error')
+
+      if (!xomina && !preview) {
+        showLogin(noAccountReason(false))
+        if (acc) showToast(t('Войди в аккаунт Xomina — это нужно один раз'), 'error')
         void checkOfflineEntry()
-      } else if (!millida && !preview) {
-        showLogin(noAccountReason(millidaEver()))
-        if (acc) showToast(t('Войди в аккаунт Millida — это нужно один раз'), 'error')
-        void checkOfflineEntry()
-      } else if (acc && gameStepPending() && !hasGameAccount()) {
-        useUi.getState().setLogged(false)
-        useFirstRun.setState({ open: true })
-      } else if (acc) {
-        enterApp(entered)
+      } else if (xomina) {
+        enterXominaApp(entered)
         entered = true
-      } else showLogin(noAccountReason(millidaEver()))
+        // Validate against the server in the background. A network outage keeps the
+        // locally stored session; only a confirmed invalid/revoked session opens login.
+        void xominaMe()
+          .then((result) => setXominaIdentity(result.user))
+          .catch((error: unknown) => {
+            if (String(error).trim() === 'unauthorized') {
+              setXominaIdentity(null)
+              showLogin('expired')
+            }
+          })
+      } else {
+        showLogin(noAccountReason(false))
+      }
     }
     void Promise.all([initSecrets(), hydratePrefs(), hydrateAccountsFromCore()]).then(([check, , fromCore]) => {
       clearTimeout(safety)

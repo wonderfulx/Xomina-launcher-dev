@@ -988,6 +988,32 @@ export const millidaUploadRaw = (path: string, method: string, id: string, bytes
   })
 }
 
+export interface XominaAuthResult {
+  user: { id: string; username: string }
+  recovery_code?: string
+  access_expires_in?: number
+  refresh_expires_in?: number
+}
+
+export const xominaRegister = (username: string, password: string) =>
+  invoke<XominaAuthResult>('xomina_register', { username, password })
+
+export const xominaLogin = (username: string, password: string) =>
+  invoke<XominaAuthResult>('xomina_login', { username, password })
+
+export const xominaRecover = (username: string, recoveryCode: string, newPassword: string) =>
+  invoke<XominaAuthResult>('xomina_recover', { username, recoveryCode, newPassword })
+
+export const xominaRefresh = () => invoke<XominaAuthResult>('xomina_refresh')
+
+export const xominaMe = () => invoke<{ ok: boolean; user: { id: string; username: string } }>('xomina_me')
+
+export const xominaSessionPresent = () => invoke<boolean>('xomina_session_present')
+
+export const xominaSessionStatus = () => invoke<boolean>('xomina_session_status')
+
+export const xominaLogout = () => invoke<void>('xomina_logout')
+
 export interface MillidaLoginPoll {
   status: 'pending' | 'ok' | 'denied' | 'expired'
   user?: { id: string; email: string; nickname: string | null } | null
