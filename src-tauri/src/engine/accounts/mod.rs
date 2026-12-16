@@ -7,6 +7,7 @@ mod microsoft;
 mod reachability;
 mod session;
 mod store;
+mod xomina;
 
 pub use api_route::*;
 pub use bridge::{AccountBridge, AccountLink};
@@ -16,3 +17,4 @@ pub use millida::*;
 pub use microsoft::*;
 pub use reachability::*;
 pub use session::*;
+pub use xomina::*;
