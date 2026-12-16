@@ -238,3 +238,43 @@ pub async fn xomina_logout() -> Result<(), String> {
     }
     local
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn username_validation_is_ascii_and_bounded() {
+        assert!(valid_username("xomina_2026"));
+        assert!(valid_username("abc"));
+        assert!(!valid_username("ab"));
+        assert!(!valid_username("BadName"));
+        assert!(!valid_username("bad name"));
+        assert!(!valid_username("x".repeat(25).as_str()));
+    }
+
+    #[test]
+    fn password_validation_uses_utf8_byte_length() {
+        assert!(!valid_password("short"));
+        assert!(valid_password("a-strong-password"));
+        assert!(!valid_password(&"я".repeat(37)));
+    }
+
+    #[test]
+    fn public_auth_result_never_exposes_session_credentials() {
+        let value = json!({
+            "access_token": "secret-access",
+            "refresh_token": "secret-refresh",
+            "session_id": "internal-session",
+            "user": { "id": "account-id", "username": "xomina_user" },
+            "recovery_code": "one-time-code"
+        });
+        let public = public_result(value);
+        assert!(public.get("access_token").is_none());
+        assert!(public.get("refresh_token").is_none());
+        assert!(public.get("session_id").is_none());
+        assert_eq!(public["user"]["username"], "xomina_user");
+        assert_eq!(public["recovery_code"], "one-time-code");
+    }
+}
